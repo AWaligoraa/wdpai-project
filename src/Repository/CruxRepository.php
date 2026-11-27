@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\Model\Crux;
+use DateTimeImmutable;
+use InvalidArgumentException;
+use PDO;
+
+final class CruxRepository
+{
+    private const SELECT_COLUMNS = 'id, trail_id, name, description, sort_order,
+        image_path, video_path, created_at, updated_at';
+
+    public function __construct(private PDO $database)
+    {
+    }
+
+    /** @return list<Crux> */
+    public function findAll(): array
+    {
+        $statement = $this->database->query(
+            'SELECT ' . self::SELECT_COLUMNS . '
+             FROM cruxes
+             ORDER BY trail_id ASC, sort_order ASC'
+        );
+
+        $cruxes = [];
+        foreach ($statement->fetchAll() as $row) {
+            $cruxes[] = $this->mapRowToCrux($row);
+        }
+
+        return $cruxes;
+    }
+
+    public function find(int $id): ?Crux
+    {
+        $statement = $this->database->prepare(
+            'SELECT ' . self::SELECT_COLUMNS . '
+             FROM cruxes
+             WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        $row = $statement->fetch();
+
+        return $row === false ? null : $this->mapRowToCrux($row);
+    }
+
+    /** @return list<Crux> */
+    public function findByTrailId(int $trailId): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT ' . self::SELECT_COLUMNS . '
+             FROM cruxes
+             WHERE trail_id = :trail_id
+             ORDER BY sort_order ASC'
+        );
+        $statement->execute(['trail_id' => $trailId]);
+
+        $cruxes = [];
+        foreach ($statement->fetchAll() as $row) {
+            $cruxes[] = $this->mapRowToCrux($row);
+        }
+
+        return $cruxes;
+    }
+
+    public function save(Crux $crux): void
+    {
+        $statement = $this->database->prepare(
+            'INSERT INTO cruxes (
+                trail_id, name, description, sort_order, image_path, video_path
+             ) VALUES (
+                :trail_id, :name, :description, :sort_order, :image_path, :video_path
+             )
+             RETURNING id'
+        );
+        $statement->execute([
+            'trail_id' => $crux->getTrailId(),
+            'name' => $crux->getName(),
+            'description' => $crux->getDescription(),
+            'sort_order' => $crux->getSortOrder(),
+            'image_path' => $crux->getImagePath(),
+            'video_path' => $crux->getVideoPath(),
+        ]);
+
+        $crux->setId((int) $statement->fetchColumn());
+    }
+
+    public function update(Crux $crux): void
+    {
+        if ($crux->getId() === null) {
+            throw new InvalidArgumentException('Nie można zaktualizować cruxu bez id.');
+        }
+
+        $statement = $this->database->prepare(
+            'UPDATE cruxes
+             SET trail_id = :trail_id,
+                 name = :name,
+                 description = :description,
+                 sort_order = :sort_order,
+                 image_path = :image_path,
+                 video_path = :video_path,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id'
+        );
+        $statement->execute([
+            'id' => $crux->getId(),
+            'trail_id' => $crux->getTrailId(),
+            'name' => $crux->getName(),
+            'description' => $crux->getDescription(),
+            'sort_order' => $crux->getSortOrder(),
+            'image_path' => $crux->getImagePath(),
+            'video_path' => $crux->getVideoPath(),
+        ]);
+    }
+
+    public function delete(int $id): void
+    {
+        $statement = $this->database->prepare(
+            'DELETE FROM cruxes WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+    }
+
+    /** @param array<string, mixed> $row */
+    private function mapRowToCrux(array $row): Crux
+    {
+        return new Crux(
+            (int) $row['id'],
+            (int) $row['trail_id'],
+            (string) $row['name'],
+            $row['description'] === null ? null : (string) $row['description'],
+            (int) $row['sort_order'],
+            $row['image_path'] === null ? null : (string) $row['image_path'],
+            $row['video_path'] === null ? null : (string) $row['video_path'],
+            new DateTimeImmutable((string) $row['created_at']),
+            new DateTimeImmutable((string) $row['updated_at']),
+        );
+    }
+}

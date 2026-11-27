@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
 
 final class TrailController extends AppController
 {
+    public function __construct(
+        private TrailRepository $trailRepository,
+        private CruxRepository $cruxRepository,
+    ) {
+    }
+
     public function index(): void
     {
         $filters = $this->readFilters($_GET);
-        $trails = (new TrailRepository())->filter($filters);
+        $trails = $this->trailRepository->filter($filters);
 
         $this->render('trails', [
             'pageTitle' => 'Szlaki',
@@ -29,12 +36,22 @@ final class TrailController extends AppController
 
     public function show(int $id): void
     {
+        $trail = $this->trailRepository->find($id);
+
+        if ($trail === null) {
+            http_response_code(404);
+            $this->render('not-found', [
+                'pageTitle' => 'Nie znaleziono strony',
+            ]);
+            return;
+        }
+
+        $cruxes = $this->cruxRepository->findByTrailId($id);
+
         $this->render('trail', [
-            'pageTitle' => 'Szczegóły trasy',
-            'trailId' => $id,
-            'trailName' => 'Nazwa trasy',
-            'difficulty' => 'Średnia',
-            'length' => '10 km',
+            'pageTitle' => $trail->getName(),
+            'trail' => $trail,
+            'cruxes' => $cruxes,
         ]);
     }
 

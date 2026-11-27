@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Model;
+
+use DateTimeImmutable;
+
+final class Trail
+{
+    public function __construct(
+        private ?int $id,
+        private string $name,
+        private ?string $region,
+        private ?string $description,
+        private float $lengthKm,
+        private int $elevationM,
+        private ?float $durationHours,
+        private string $exposure,
+        private int $technical,
+        private int $fitness,
+        private bool $hasHut,
+        private ?string $imagePath = null,
+        private ?string $imageAlt = null,
+        private ?DateTimeImmutable $createdAt = null,
+        private ?DateTimeImmutable $updatedAt = null,
+    ) {
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function setId(int $id): void
+    {
+        $this->id = $id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getRegion(): ?string
+    {
+        return $this->region;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function getLengthKm(): float
+    {
+        return $this->lengthKm;
+    }
+
+    public function getElevationM(): int
+    {
+        return $this->elevationM;
+    }
+
+    public function getDurationHours(): ?float
+    {
+        return $this->durationHours;
+    }
+
+    public function getExposure(): string
+    {
+        return $this->exposure;
+    }
+
+    public function getTechnical(): int
+    {
+        return $this->technical;
+    }
+
+    public function getFitness(): int
+    {
+        return $this->fitness;
+    }
+
+    public function hasHut(): bool
+    {
+        return $this->hasHut;
+    }
+
+    public function getImagePath(): ?string
+    {
+        return $this->imagePath;
+    }
+
+    public function getImageAlt(): ?string
+    {
+        return $this->imageAlt;
+    }
+
+    public function getCreatedAt(): ?DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+}

@@ -193,39 +193,46 @@ if ($trailCount === 0 || $trailCount >= 5) {
                     <ul class="trail-results-list">
                         <?php foreach ($trails as $trail): ?>
                             <?php
-                            $exposureLabel = $exposureLabels[$trail['exposure']] ?? $trail['exposure'];
+                            $exposureLabel = $exposureLabels[$trail->getExposure()] ?? $trail->getExposure();
                             $metaParts = [];
-                            if ($trail['hasHut']) {
+                            if ($trail->hasHut()) {
                                 $metaParts[] = 'Schronisko po drodze';
                             } else {
                                 $metaParts[] = 'Ekspozycja ' . $exposureLabel;
                             }
-                            $metaParts[] = 'trudność ' . $trail['technical'] . '/5';
-                            $lengthLabel = str_replace('.', ',', (string) $trail['lengthKm']);
-                            $durationLabel = str_replace('.', ',', (string) $trail['durationHours']);
+                            $metaParts[] = 'trudność ' . $trail->getTechnical() . '/5';
+                            $lengthLabel = str_replace('.', ',', (string) $trail->getLengthKm());
+                            $durationHours = $trail->getDurationHours();
+                            $durationLabel = $durationHours === null
+                                ? '-'
+                                : str_replace('.', ',', (string) $durationHours);
+                            $imagePath = $trail->getImagePath() ?? '';
+                            $imageAlt = $trail->getImageAlt() ?? $trail->getName();
                             ?>
                             <li class="card trail-result-card">
                                 <div class="trail-card-media">
-                                    <img
-                                        src="<?= htmlspecialchars((string) $trail['image'], ENT_QUOTES, 'UTF-8') ?>"
-                                        alt="<?= htmlspecialchars((string) $trail['imageAlt'], ENT_QUOTES, 'UTF-8') ?>"
-                                        width="800"
-                                        height="520"
-                                    >
+                                    <?php if ($imagePath !== ''): ?>
+                                        <img
+                                            src="<?= htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8') ?>"
+                                            alt="<?= htmlspecialchars($imageAlt, ENT_QUOTES, 'UTF-8') ?>"
+                                            width="800"
+                                            height="520"
+                                        >
+                                    <?php endif; ?>
                                 </div>
                                 <div class="trail-result-body">
                                     <h3>
-                                        <a href="/trails/<?= (int) $trail['id'] ?>">
-                                            <?= htmlspecialchars((string) $trail['name'], ENT_QUOTES, 'UTF-8') ?>
+                                        <a href="/trails/<?= (int) $trail->getId() ?>">
+                                            <?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?>
                                         </a>
                                     </h3>
                                     <p>
                                         <?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?> km
-                                        · przewyższenie <?= (int) $trail['elevationM'] ?> m
+                                        · przewyższenie <?= (int) $trail->getElevationM() ?> m
                                         · ok. <?= htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8') ?> h
                                     </p>
                                     <p class="meta"><?= htmlspecialchars(implode(' · ', $metaParts), ENT_QUOTES, 'UTF-8') ?></p>
-                                    <a class="button" href="/trails/<?= (int) $trail['id'] ?>">Szczegóły</a>
+                                    <a class="button" href="/trails/<?= (int) $trail->getId() ?>">Szczegóły</a>
                                 </div>
                             </li>
                         <?php endforeach; ?>

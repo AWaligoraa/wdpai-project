@@ -1,7 +1,18 @@
+<?php
+$exposureLabels = [
+    'niska' => 'niska',
+    'srednia' => 'średnia',
+    'wysoka' => 'wysoka',
+    'skrajna' => 'skrajna',
+];
+$lengthLabel = str_replace('.', ',', (string) $trail->getLengthKm()) . ' km';
+$difficultyLabel = $trail->getTechnical() . '/5';
+$description = $trail->getDescription() ?? 'Brak opisu szlaku.';
+?>
 <main class="page">
         <section class="page-intro">
-            <p class="eyebrow">Szlak <?= (int) $trailId ?></p>
-            <h1><?= htmlspecialchars((string) $trailName, ENT_QUOTES, 'UTF-8') ?></h1>
+            <p class="eyebrow">Szlak <?= (int) $trail->getId() ?></p>
+            <h1><?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?></h1>
             <p>
                 Opis trasy, parametry i miejsca wymagające uwagi przed wyjściem
                 na grań.
@@ -14,43 +25,44 @@
                 <dl class="spec-list">
                     <div>
                         <dt>Długość</dt>
-                        <dd><?= htmlspecialchars((string) $length, ENT_QUOTES, 'UTF-8') ?></dd>
+                        <dd><?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                     <div>
                         <dt>Trudność</dt>
-                        <dd><?= htmlspecialchars((string) $difficulty, ENT_QUOTES, 'UTF-8') ?></dd>
+                        <dd><?= htmlspecialchars($difficultyLabel, ENT_QUOTES, 'UTF-8') ?></dd>
+                    </div>
+                    <div>
+                        <dt>Ekspozycja</dt>
+                        <dd><?= htmlspecialchars($exposureLabels[$trail->getExposure()] ?? $trail->getExposure(), ENT_QUOTES, 'UTF-8') ?></dd>
+                    </div>
+                    <div>
+                        <dt>Przewyższenie</dt>
+                        <dd><?= (int) $trail->getElevationM() ?> m</dd>
                     </div>
                 </dl>
             </article>
 
             <article class="card">
                 <h2>Opis</h2>
-                <p>
-                    Szlak prowadzący granią. Po drodze są miejsca wymagające uwagi:
-                    ekspozycja, łańcuchy i strome odcinki.
-                </p>
+                <p><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></p>
             </article>
         </section>
 
         <section>
             <h2>Cruxy</h2>
-            <ol class="card-grid crux-list">
-                <li class="card">
-                    <h3>Komin na Kozią Przełęcz</h3>
-                    <p class="meta">Crux 1</p>
-                    <a class="button" href="/trails/<?= (int) $trailId ?>/cruxes/1">Zobacz crux</a>
-                </li>
-                <li class="card">
-                    <h3>Grań za Kozimi Czubami</h3>
-                    <p class="meta">Crux 2</p>
-                    <a class="button" href="/trails/<?= (int) $trailId ?>/cruxes/2">Zobacz crux</a>
-                </li>
-                <li class="card">
-                    <h3>Żleb Kulczyńskiego</h3>
-                    <p class="meta">Crux 3</p>
-                    <a class="button" href="/trails/<?= (int) $trailId ?>/cruxes/3">Zobacz crux</a>
-                </li>
-            </ol>
+            <?php if ($cruxes === []): ?>
+                <p class="meta">Brak cruxów dla tego szlaku.</p>
+            <?php else: ?>
+                <ol class="card-grid crux-list">
+                    <?php foreach ($cruxes as $cruxItem): ?>
+                        <li class="card">
+                            <h3><?= htmlspecialchars($cruxItem->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p class="meta">Crux <?= (int) $cruxItem->getSortOrder() ?></p>
+                            <a class="button" href="/trails/<?= (int) $trail->getId() ?>/cruxes/<?= (int) $cruxItem->getId() ?>">Zobacz crux</a>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            <?php endif; ?>
         </section>
 
         <section class="card media-placeholder">

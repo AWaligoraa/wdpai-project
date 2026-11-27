@@ -4,66 +4,50 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Model\Trail;
+use DateTimeImmutable;
+use InvalidArgumentException;
+use PDO;
+
 final class TrailRepository
 {
-    /**
-     * @return list<array{
-     *     id: int,
-     *     name: string,
-     *     image: string,
-     *     imageAlt: string,
-     *     lengthKm: float,
-     *     elevationM: int,
-     *     durationHours: float,
-     *     exposure: string,
-     *     technical: int,
-     *     fitness: int,
-     *     hasHut: bool
-     * }>
-     */
-    public function all(): array
+    private const SELECT_COLUMNS = 'id, name, region, description, length_km, elevation_m,
+        duration_hours, exposure, technical, fitness, has_hut, image_path, image_alt,
+        created_at, updated_at';
+
+    public function __construct(private PDO $database)
     {
-        return [
-            [
-                'id' => 1,
-                'name' => 'Orla Perć',
-                'image' => '/images/trail-orla-perc.jpg',
-                'imageAlt' => 'Grań Orlej Perci',
-                'lengthKm' => 4.5,
-                'elevationM' => 1150,
-                'durationHours' => 8.0,
-                'exposure' => 'wysoka',
-                'technical' => 5,
-                'fitness' => 5,
-                'hasHut' => false,
-            ],
-            [
-                'id' => 2,
-                'name' => 'Czerwone Wierchy',
-                'image' => '/images/trail-czerwone-wierchy.jpg',
-                'imageAlt' => 'Widok z Czerwonych Wierchów',
-                'lengthKm' => 16.2,
-                'elevationM' => 1240,
-                'durationHours' => 7.0,
-                'exposure' => 'srednia',
-                'technical' => 3,
-                'fitness' => 4,
-                'hasHut' => false,
-            ],
-            [
-                'id' => 3,
-                'name' => 'Dolina Pięciu Stawów',
-                'image' => '/images/trail-piec-stawow.jpg',
-                'imageAlt' => 'Dolina Pięciu Stawów Polskich',
-                'lengthKm' => 8.0,
-                'elevationM' => 420,
-                'durationHours' => 6.0,
-                'exposure' => 'niska',
-                'technical' => 2,
-                'fitness' => 3,
-                'hasHut' => true,
-            ],
-        ];
+    }
+
+    /** @return list<Trail> */
+    public function findAll(): array
+    {
+        $statement = $this->database->query(
+            'SELECT ' . self::SELECT_COLUMNS . '
+             FROM trails
+             ORDER BY created_at DESC'
+        );
+
+        $trails = [];
+        foreach ($statement->fetchAll() as $row) {
+            $trails[] = $this->mapRowToTrail($row);
+        }
+
+        return $trails;
+    }
+
+    public function find(int $id): ?Trail
+    {
+        $statement = $this->database->prepare(
+            'SELECT ' . self::SELECT_COLUMNS . '
+             FROM trails
+             WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        $row = $statement->fetch();
+
+        return $row === false ? null : $this->mapRowToTrail($row);
     }
 
     /**
@@ -79,92 +63,179 @@ final class TrailRepository
      *     elevation_max?: int|null,
      *     huts?: bool
      * } $filters
-     * @return list<array<string, mixed>>
+     * @return list<Trail>
      */
     public function filter(array $filters): array
     {
-        return array_values(array_filter(
-            $this->all(),
-            static function (array $trail) use ($filters): bool {
-                if (
-                    isset($filters['exposure'])
-                    && $filters['exposure'] !== null
-                    && $filters['exposure'] !== ''
-                    && $trail['exposure'] !== $filters['exposure']
-                ) {
-                    return false;
-                }
+        $where = [];
+        $params = [];
 
-                if (
-                    isset($filters['technical_min'])
-                    && $filters['technical_min'] !== null
-                    && $trail['technical'] < $filters['technical_min']
-                ) {
-                    return false;
-                }
+        if (!empty($filters['exposure'])) {
+            $where[] = 'exposure = :exposure';
+            $params['exposure'] = $filters['exposure'];
+        }
 
-                if (
-                    isset($filters['technical_max'])
-                    && $filters['technical_max'] !== null
-                    && $trail['technical'] > $filters['technical_max']
-                ) {
-                    return false;
-                }
+        if (isset($filters['technical_min']) && $filters['technical_min'] !== null) {
+            $where[] = 'technical >= :technical_min';
+            $params['technical_min'] = $filters['technical_min'];
+        }
 
-                if (
-                    isset($filters['fitness_min'])
-                    && $filters['fitness_min'] !== null
-                    && $trail['fitness'] < $filters['fitness_min']
-                ) {
-                    return false;
-                }
+        if (isset($filters['technical_max']) && $filters['technical_max'] !== null) {
+            $where[] = 'technical <= :technical_max';
+            $params['technical_max'] = $filters['technical_max'];
+        }
 
-                if (
-                    isset($filters['fitness_max'])
-                    && $filters['fitness_max'] !== null
-                    && $trail['fitness'] > $filters['fitness_max']
-                ) {
-                    return false;
-                }
+        if (isset($filters['fitness_min']) && $filters['fitness_min'] !== null) {
+            $where[] = 'fitness >= :fitness_min';
+            $params['fitness_min'] = $filters['fitness_min'];
+        }
 
-                if (
-                    isset($filters['km_min'])
-                    && $filters['km_min'] !== null
-                    && $trail['lengthKm'] < $filters['km_min']
-                ) {
-                    return false;
-                }
+        if (isset($filters['fitness_max']) && $filters['fitness_max'] !== null) {
+            $where[] = 'fitness <= :fitness_max';
+            $params['fitness_max'] = $filters['fitness_max'];
+        }
 
-                if (
-                    isset($filters['km_max'])
-                    && $filters['km_max'] !== null
-                    && $trail['lengthKm'] > $filters['km_max']
-                ) {
-                    return false;
-                }
+        if (isset($filters['km_min']) && $filters['km_min'] !== null) {
+            $where[] = 'length_km >= :km_min';
+            $params['km_min'] = $filters['km_min'];
+        }
 
-                if (
-                    isset($filters['elevation_min'])
-                    && $filters['elevation_min'] !== null
-                    && $trail['elevationM'] < $filters['elevation_min']
-                ) {
-                    return false;
-                }
+        if (isset($filters['km_max']) && $filters['km_max'] !== null) {
+            $where[] = 'length_km <= :km_max';
+            $params['km_max'] = $filters['km_max'];
+        }
 
-                if (
-                    isset($filters['elevation_max'])
-                    && $filters['elevation_max'] !== null
-                    && $trail['elevationM'] > $filters['elevation_max']
-                ) {
-                    return false;
-                }
+        if (isset($filters['elevation_min']) && $filters['elevation_min'] !== null) {
+            $where[] = 'elevation_m >= :elevation_min';
+            $params['elevation_min'] = $filters['elevation_min'];
+        }
 
-                if (!empty($filters['huts']) && !$trail['hasHut']) {
-                    return false;
-                }
+        if (isset($filters['elevation_max']) && $filters['elevation_max'] !== null) {
+            $where[] = 'elevation_m <= :elevation_max';
+            $params['elevation_max'] = $filters['elevation_max'];
+        }
 
-                return true;
-            },
-        ));
+        if (!empty($filters['huts'])) {
+            $where[] = 'has_hut = TRUE';
+        }
+
+        $sql = 'SELECT ' . self::SELECT_COLUMNS . ' FROM trails';
+
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $sql .= ' ORDER BY created_at DESC';
+
+        $statement = $this->database->prepare($sql);
+        $statement->execute($params);
+
+        $trails = [];
+        foreach ($statement->fetchAll() as $row) {
+            $trails[] = $this->mapRowToTrail($row);
+        }
+
+        return $trails;
+    }
+
+    public function save(Trail $trail): void
+    {
+        $statement = $this->database->prepare(
+            'INSERT INTO trails (
+                name, region, description, length_km, elevation_m, duration_hours,
+                exposure, technical, fitness, has_hut, image_path, image_alt
+             ) VALUES (
+                :name, :region, :description, :length_km, :elevation_m, :duration_hours,
+                :exposure, :technical, :fitness, :has_hut, :image_path, :image_alt
+             )
+             RETURNING id'
+        );
+        $this->bindTrailValues($statement, $trail);
+        $statement->execute();
+
+        $trail->setId((int) $statement->fetchColumn());
+    }
+
+    public function update(Trail $trail): void
+    {
+        if ($trail->getId() === null) {
+            throw new InvalidArgumentException('Nie można zaktualizować szlaku bez id.');
+        }
+
+        $statement = $this->database->prepare(
+            'UPDATE trails
+             SET name = :name,
+                 region = :region,
+                 description = :description,
+                 length_km = :length_km,
+                 elevation_m = :elevation_m,
+                 duration_hours = :duration_hours,
+                 exposure = :exposure,
+                 technical = :technical,
+                 fitness = :fitness,
+                 has_hut = :has_hut,
+                 image_path = :image_path,
+                 image_alt = :image_alt,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id'
+        );
+        $statement->bindValue('id', $trail->getId(), PDO::PARAM_INT);
+        $this->bindTrailValues($statement, $trail);
+        $statement->execute();
+    }
+
+    public function delete(int $id): void
+    {
+        $statement = $this->database->prepare(
+            'DELETE FROM trails WHERE id = :id'
+        );
+        $statement->execute(['id' => $id]);
+    }
+
+    private function bindTrailValues(\PDOStatement $statement, Trail $trail): void
+    {
+        $statement->bindValue('name', $trail->getName());
+        $statement->bindValue('region', $trail->getRegion());
+        $statement->bindValue('description', $trail->getDescription());
+        $statement->bindValue('length_km', $trail->getLengthKm());
+        $statement->bindValue('elevation_m', $trail->getElevationM(), PDO::PARAM_INT);
+        $statement->bindValue('duration_hours', $trail->getDurationHours());
+        $statement->bindValue('exposure', $trail->getExposure());
+        $statement->bindValue('technical', $trail->getTechnical(), PDO::PARAM_INT);
+        $statement->bindValue('fitness', $trail->getFitness(), PDO::PARAM_INT);
+        $statement->bindValue('has_hut', $trail->hasHut(), PDO::PARAM_BOOL);
+        $statement->bindValue('image_path', $trail->getImagePath());
+        $statement->bindValue('image_alt', $trail->getImageAlt());
+    }
+
+    /** @param array<string, mixed> $row */
+    private function mapRowToTrail(array $row): Trail
+    {
+        return new Trail(
+            (int) $row['id'],
+            (string) $row['name'],
+            $row['region'] === null ? null : (string) $row['region'],
+            $row['description'] === null ? null : (string) $row['description'],
+            (float) $row['length_km'],
+            (int) $row['elevation_m'],
+            $row['duration_hours'] === null ? null : (float) $row['duration_hours'],
+            (string) $row['exposure'],
+            (int) $row['technical'],
+            (int) $row['fitness'],
+            $this->toBool($row['has_hut']),
+            $row['image_path'] === null ? null : (string) $row['image_path'],
+            $row['image_alt'] === null ? null : (string) $row['image_alt'],
+            new DateTimeImmutable((string) $row['created_at']),
+            new DateTimeImmutable((string) $row['updated_at']),
+        );
+    }
+
+    private function toBool(mixed $value): bool
+    {
+        return $value === true
+            || $value === 1
+            || $value === '1'
+            || $value === 't'
+            || $value === 'true';
     }
 }

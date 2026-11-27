@@ -11,22 +11,25 @@ services:
       - php
     networks:
       - pg-network
-  
+
   db:
-    build:
-      context: .
-      dockerfile: docker/db/Dockerfile
-    ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+    image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: docker
+      POSTGRES_DB: db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docker -d db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - pg-network
-    volumes:
-      - ./docker/db:/docker-entrypoint-initdb.d
-  
+
   php:
     build:
       context: .
@@ -47,15 +50,15 @@ services:
     image: dpage/pgadmin4:latest
     container_name: ${PGADMIN_CONTAINER_NAME:-pg-admin}
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
     ports:
       - "${PGADMIN_PORT:-5050}:80"
     networks:
       - pg-network
-  
+
 networks:
   pg-network:
 
 volumes:
-  pg-data:
+  postgres_data:

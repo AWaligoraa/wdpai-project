@@ -1,9 +1,9 @@
 <main class="page">
         <section class="page-intro">
             <p class="eyebrow">
-                Szlak <?= (int) $trailId ?> · crux <?= (int) $cruxId ?>
+                Szlak <?= (int) $trailId ?> · crux <?= (int) $crux->getId() ?>
             </p>
-            <h1><?= htmlspecialchars((string) $cruxName, ENT_QUOTES, 'UTF-8') ?></h1>
+            <h1><?= htmlspecialchars($crux->getName(), ENT_QUOTES, 'UTF-8') ?></h1>
             <p>
                 Najtrudniejsze miejsce na trasie: opis, zdjęcie i film przejścia.
             </p>
@@ -12,7 +12,11 @@
         <section class="card">
             <h2>Opis</h2>
             <p>
-                Strome miejsce z łańcuchami. Przejście wymaga uwagi i pewnego kroku.
+                <?= htmlspecialchars(
+                    $crux->getDescription() ?? 'Brak opisu cruxu.',
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>
             </p>
             <p>
                 <a class="button" href="/trails/<?= (int) $trailId ?>">Wróć do szlaku</a>
