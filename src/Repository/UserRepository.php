@@ -25,7 +25,7 @@ final class UserRepository
         );
 
         $users = [];
-        foreach ($statement->fetchAll() as $row) {
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $users[] = $this->mapRowToUser($row);
         }
 
@@ -39,9 +39,10 @@ final class UserRepository
              FROM users
              WHERE id = :id'
         );
-        $statement->execute(['id' => $id]);
+        $statement->bindValue('id', $id, PDO::PARAM_INT);
+        $statement->execute();
 
-        $row = $statement->fetch();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
 
         return $row === false ? null : $this->mapRowToUser($row);
     }
@@ -53,9 +54,10 @@ final class UserRepository
              FROM users
              WHERE email = :email'
         );
-        $statement->execute(['email' => $email]);
+        $statement->bindValue('email', $email);
+        $statement->execute();
 
-        $row = $statement->fetch();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
 
         return $row === false ? null : $this->mapRowToUser($row);
     }

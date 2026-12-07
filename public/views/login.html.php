@@ -6,6 +6,20 @@
         </section>
 
         <section class="card">
+            <?php if (!empty($error)): ?>
+                <p class="meta"><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+            <?php if (!empty($success)): ?>
+                <p class="meta"><?= htmlspecialchars((string) $success, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+            <?php if (isset($user)): ?>
+                <p class="meta">
+                    Entity User:
+                    <?= htmlspecialchars($user->getName(), ENT_QUOTES, 'UTF-8') ?>
+                    (<?= htmlspecialchars($user->getEmail(), ENT_QUOTES, 'UTF-8') ?>)
+                </p>
+            <?php endif; ?>
+
             <form class="trail-form" method="post" action="/login">
                 <div class="form-grid">
                     <p class="field field-wide">

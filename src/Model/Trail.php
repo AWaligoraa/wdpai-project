@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use App\ValueObject\Exposure;
 use DateTimeImmutable;
 
+/**
+ * Entity — reprezentuje rekord z tabeli trails, ma tożsamość (id)
+ * i może zawierać prostą logikę domenową.
+ */
 final class Trail
 {
     public function __construct(
@@ -70,6 +75,26 @@ final class Trail
     public function getExposure(): string
     {
         return $this->exposure;
+    }
+
+    public function getExposureLabel(): string
+    {
+        return (new Exposure($this->exposure))->label();
+    }
+
+    public function getShortDescription(int $length = 80): string
+    {
+        $description = trim((string) $this->description);
+
+        if ($description === '') {
+            return 'Brak opisu.';
+        }
+
+        if (mb_strlen($description) <= $length) {
+            return $description;
+        }
+
+        return mb_substr($description, 0, $length) . '...';
     }
 
     public function getTechnical(): int

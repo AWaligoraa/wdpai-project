@@ -1,10 +1,4 @@
 <?php
-$exposureLabels = [
-    'niska' => 'niska',
-    'srednia' => 'średnia',
-    'wysoka' => 'wysoka',
-    'skrajna' => 'skrajna',
-];
 $trailCount = count($trails);
 $resultLabel = $trailCount === 1 ? '1 szlak' : $trailCount . ' szlaki';
 if ($trailCount === 0 || $trailCount >= 5) {
@@ -193,12 +187,11 @@ if ($trailCount === 0 || $trailCount >= 5) {
                     <ul class="trail-results-list">
                         <?php foreach ($trails as $trail): ?>
                             <?php
-                            $exposureLabel = $exposureLabels[$trail->getExposure()] ?? $trail->getExposure();
                             $metaParts = [];
                             if ($trail->hasHut()) {
                                 $metaParts[] = 'Schronisko po drodze';
                             } else {
-                                $metaParts[] = 'Ekspozycja ' . $exposureLabel;
+                                $metaParts[] = 'Ekspozycja ' . $trail->getExposureLabel();
                             }
                             $metaParts[] = 'trudność ' . $trail->getTechnical() . '/5';
                             $lengthLabel = str_replace('.', ',', (string) $trail->getLengthKm());
@@ -226,6 +219,9 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                             <?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?>
                                         </a>
                                     </h3>
+                                    <p>
+                                        <?= htmlspecialchars($trail->getShortDescription(), ENT_QUOTES, 'UTF-8') ?>
+                                    </p>
                                     <p>
                                         <?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?> km
                                         · przewyższenie <?= (int) $trail->getElevationM() ?> m

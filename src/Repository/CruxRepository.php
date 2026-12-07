@@ -28,7 +28,7 @@ final class CruxRepository
         );
 
         $cruxes = [];
-        foreach ($statement->fetchAll() as $row) {
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $cruxes[] = $this->mapRowToCrux($row);
         }
 
@@ -42,9 +42,10 @@ final class CruxRepository
              FROM cruxes
              WHERE id = :id'
         );
-        $statement->execute(['id' => $id]);
+        $statement->bindValue('id', $id, PDO::PARAM_INT);
+        $statement->execute();
 
-        $row = $statement->fetch();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
 
         return $row === false ? null : $this->mapRowToCrux($row);
     }
@@ -58,10 +59,11 @@ final class CruxRepository
              WHERE trail_id = :trail_id
              ORDER BY sort_order ASC'
         );
-        $statement->execute(['trail_id' => $trailId]);
+        $statement->bindValue('trail_id', $trailId, PDO::PARAM_INT);
+        $statement->execute();
 
         $cruxes = [];
-        foreach ($statement->fetchAll() as $row) {
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $cruxes[] = $this->mapRowToCrux($row);
         }
 
