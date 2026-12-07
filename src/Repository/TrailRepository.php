@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Model\Trail;
+use App\Model\TrailRow;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PDO;
+use RuntimeException;
 
 final class TrailRepository
 {
@@ -29,7 +31,7 @@ final class TrailRepository
         );
 
         $trails = [];
-        foreach ($statement->fetchAll() as $row) {
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $trails[] = $this->mapRowToTrail($row);
         }
 
@@ -43,11 +45,38 @@ final class TrailRepository
              FROM trails
              WHERE id = :id'
         );
-        $statement->execute(['id' => $id]);
+        $statement->bindValue('id', $id, PDO::PARAM_INT);
+        $statement->execute();
+
+        // 1) surowy wiersz jako tablica asocjacyjna
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        if ($row === false) {
+            return null;
+        }
+
+        // 2) mapowanie tablicy → obiekt domenowy Trail
+        return $this->mapRowToTrail($row);
+    }
+
+    /**
+     * Wariant edukacyjny: PDO samo tworzy obiekt klasy TrailRow (FETCH_CLASS).
+     * Wymaga publicznych właściwości o nazwach kolumn SQL.
+     */
+    public function findRow(int $id): ?TrailRow
+    {
+        $statement = $this->database->prepare(
+            'SELECT ' . self::SELECT_COLUMNS . '
+             FROM trails
+             WHERE id = :id'
+        );
+        $statement->bindValue('id', $id, PDO::PARAM_INT);
+        $statement->execute();
+        $statement->setFetchMode(PDO::FETCH_CLASS, TrailRow::class);
 
         $row = $statement->fetch();
 
-        return $row === false ? null : $this->mapRowToTrail($row);
+        return $row === false ? null : $row;
     }
 
     /**
@@ -131,7 +160,7 @@ final class TrailRepository
         $statement->execute($params);
 
         $trails = [];
-        foreach ($statement->fetchAll() as $row) {
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $trails[] = $this->mapRowToTrail($row);
         }
 
@@ -208,9 +237,18 @@ final class TrailRepository
         $statement->bindValue('image_alt', $trail->getImageAlt());
     }
 
-    /** @param array<string, mixed> $row */
+    /**
+     * Ręczne mapowanie FETCH_ASSOC → Entity.
+     * Chroni typy, nazwy pól i pozwala używać metod obiektu w widoku.
+     *
+     * @param array<string, mixed> $row
+     */
     private function mapRowToTrail(array $row): Trail
     {
+        if (!isset($row['id'], $row['name'], $row['exposure'])) {
+            throw new RuntimeException('Niepełny wiersz trails do mapowania.');
+        }
+
         return new Trail(
             (int) $row['id'],
             (string) $row['name'],

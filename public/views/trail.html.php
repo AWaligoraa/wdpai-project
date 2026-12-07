@@ -1,10 +1,4 @@
 <?php
-$exposureLabels = [
-    'niska' => 'niska',
-    'srednia' => 'średnia',
-    'wysoka' => 'wysoka',
-    'skrajna' => 'skrajna',
-];
 $lengthLabel = str_replace('.', ',', (string) $trail->getLengthKm()) . ' km';
 $difficultyLabel = $trail->getTechnical() . '/5';
 $description = $trail->getDescription() ?? 'Brak opisu szlaku.';
@@ -33,7 +27,7 @@ $description = $trail->getDescription() ?? 'Brak opisu szlaku.';
                     </div>
                     <div>
                         <dt>Ekspozycja</dt>
-                        <dd><?= htmlspecialchars($exposureLabels[$trail->getExposure()] ?? $trail->getExposure(), ENT_QUOTES, 'UTF-8') ?></dd>
+                        <dd><?= htmlspecialchars($trail->getExposureLabel(), ENT_QUOTES, 'UTF-8') ?></dd>
                     </div>
                     <div>
                         <dt>Przewyższenie</dt>
