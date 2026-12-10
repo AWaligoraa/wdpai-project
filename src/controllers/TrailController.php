@@ -29,8 +29,11 @@ final class TrailController extends AppController
 
     public function create(): void
     {
+        $this->requireLogin();
+
         $this->render('trail-form', [
             'pageTitle' => 'Dodaj szlak',
+            'currentUserName' => $_SESSION['user_name'] ?? '',
         ]);
     }
 

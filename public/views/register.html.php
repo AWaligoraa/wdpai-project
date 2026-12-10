@@ -6,24 +6,32 @@
         </section>
 
         <section class="card">
-            <?php if (!empty($error)): ?>
-                <p class="meta"><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
-            <?php if (!empty($success)): ?>
-                <p class="meta"><?= htmlspecialchars((string) $success, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php if (($errors ?? []) !== []): ?>
+                <div class="auth-form__errors" role="alert">
+                    <ul>
+                        <?php foreach ($errors as $error): ?>
+                            <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
             <?php endif; ?>
 
             <form class="trail-form" method="post" action="/register">
+                <input
+                    type="hidden"
+                    name="csrfToken"
+                    value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+                >
                 <div class="form-grid">
                     <p class="field field-wide">
-                        <label for="name">Imię</label>
+                        <label for="name">Imię i nazwisko</label>
                         <input
                             id="name"
                             name="name"
                             type="text"
                             required
                             autocomplete="name"
-                            value="<?= isset($dto) ? htmlspecialchars($dto->name, ENT_QUOTES, 'UTF-8') : '' ?>"
+                            value="<?= htmlspecialchars((string) ($form['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                         >
                     </p>
                     <p class="field field-wide">
@@ -34,12 +42,30 @@
                             type="email"
                             required
                             autocomplete="email"
-                            value="<?= isset($dto) ? htmlspecialchars($dto->email, ENT_QUOTES, 'UTF-8') : '' ?>"
+                            value="<?= htmlspecialchars((string) ($form['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                         >
                     </p>
                     <p class="field field-wide">
                         <label for="password">Hasło</label>
-                        <input id="password" name="password" type="password" required autocomplete="new-password">
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                        >
+                    </p>
+                    <p class="field field-wide">
+                        <label for="passwordConfirmation">Powtórz hasło</label>
+                        <input
+                            id="passwordConfirmation"
+                            name="passwordConfirmation"
+                            type="password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                        >
                     </p>
                 </div>
                 <p class="form-actions">

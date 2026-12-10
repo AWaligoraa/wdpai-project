@@ -52,17 +52,17 @@ final class UserRepository
         $statement = $this->database->prepare(
             'SELECT id, name, email, password_hash, created_at, updated_at
              FROM users
-             WHERE email = :email'
+             WHERE LOWER(email) = LOWER(:email)
+             LIMIT 1'
         );
-        $statement->bindValue('email', $email);
-        $statement->execute();
+        $statement->execute(['email' => $email]);
 
         $row = $statement->fetch(PDO::FETCH_ASSOC);
 
         return $row === false ? null : $this->mapRowToUser($row);
     }
 
-    public function save(User $user): void
+    public function create(string $name, string $email, string $passwordHash): int
     {
         $statement = $this->database->prepare(
             'INSERT INTO users (name, email, password_hash)
@@ -70,12 +70,23 @@ final class UserRepository
              RETURNING id'
         );
         $statement->execute([
-            'name' => $user->getName(),
-            'email' => $user->getEmail(),
-            'password_hash' => $user->getPasswordHash(),
+            'name' => $name,
+            'email' => $email,
+            'password_hash' => $passwordHash,
         ]);
 
-        $user->setId((int) $statement->fetchColumn());
+        return (int) $statement->fetchColumn();
+    }
+
+    public function save(User $user): void
+    {
+        $id = $this->create(
+            $user->getName(),
+            $user->getEmail(),
+            $user->getPasswordHash(),
+        );
+
+        $user->setId($id);
     }
 
     public function update(User $user): void
