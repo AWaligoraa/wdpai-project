@@ -14,6 +14,20 @@ use App\Routing;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
+$isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => $isHttps,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $database = (new Database())->connect();
 $trailRepository = new TrailRepository($database);
 $cruxRepository = new CruxRepository($database);
@@ -31,6 +45,7 @@ $routing->get('/login', $securityController, 'login');
 $routing->post('/login', $securityController, 'login');
 $routing->get('/register', $securityController, 'register');
 $routing->post('/register', $securityController, 'register');
+$routing->post('/logout', $securityController, 'logout');
 $routing->get('/trails', $trailController, 'index');
 $routing->get('/trails/new', $trailController, 'create');
 $routing->get('/trails/{id}/cruxes/{cruxId}', $cruxController, 'showCrux');

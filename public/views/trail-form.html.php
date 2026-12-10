@@ -3,7 +3,11 @@
             <p class="eyebrow">Panel administracyjny</p>
             <h1>Dodaj szlak</h1>
             <p>
-                Formularz nowego szlaku. Na razie nie zapisuje danych do bazy.
+                Formularz nowego szlaku. Dostępny tylko dla zalogowanych użytkowników
+                <?php if (!empty($currentUserName)): ?>
+                    (<?= htmlspecialchars((string) $currentUserName, ENT_QUOTES, 'UTF-8') ?>)
+                <?php endif; ?>.
+                Na razie nie zapisuje danych do bazy.
             </p>
         </section>
 

@@ -14,6 +14,18 @@ abstract class AppController
             throw new \RuntimeException('View not found: ' . $template);
         }
 
+        if (!isset($variables['csrfToken'])) {
+            $variables['csrfToken'] = $this->csrfToken();
+        }
+
+        if (!isset($variables['currentUserId'])) {
+            $variables['currentUserId'] = $_SESSION['user_id'] ?? null;
+        }
+
+        if (!isset($variables['currentUserName'])) {
+            $variables['currentUserName'] = $_SESSION['user_name'] ?? null;
+        }
+
         extract($variables, EXTR_SKIP);
 
         ob_start();
@@ -25,11 +37,39 @@ abstract class AppController
 
     protected function isGet(): bool
     {
-        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET';
+        return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET';
     }
 
     protected function isPost(): bool
     {
-        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+        return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    }
+
+    protected function redirect(string $path): never
+    {
+        header('Location: ' . $path, true, 303);
+        exit;
+    }
+
+    protected function requireLogin(): void
+    {
+        if (empty($_SESSION['user_id'])) {
+            $this->redirect('/login');
+        }
+    }
+
+    protected function csrfToken(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+
+    protected function isCsrfTokenValid(string $token): bool
+    {
+        return isset($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $token);
     }
 }
