@@ -10,12 +10,19 @@ use Throwable;
 
 final class SecurityController extends AppController
 {
+    private const NAME_MAX_LENGTH = 120;
+    private const EMAIL_MAX_LENGTH = 255;
+    private const PASSWORD_MIN_LENGTH = 8;
+    private const PASSWORD_MAX_LENGTH = 72;
+
     public function __construct(private UserRepository $users)
     {
     }
 
     public function login(): void
     {
+        $this->requireHttps();
+
         if (!$this->isPost()) {
             $this->render('login', [
                 'pageTitle' => 'Logowanie',
@@ -33,6 +40,26 @@ final class SecurityController extends AppController
             $this->render('login', [
                 'pageTitle' => 'Logowanie',
                 'errors' => ['Formularz wygasł. Odśwież stronę i spróbuj ponownie.'],
+            ]);
+            return;
+        }
+
+        if (
+            mb_strlen($email) > self::EMAIL_MAX_LENGTH
+            || mb_strlen($password) > self::PASSWORD_MAX_LENGTH
+        ) {
+            $this->render('login', [
+                'pageTitle' => 'Logowanie',
+                'errors' => ['Nieprawidłowa długość danych wejściowych.'],
+            ]);
+            return;
+        }
+
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $this->render('login', [
+                'pageTitle' => 'Logowanie',
+                'errors' => ['Nieprawidłowy e-mail lub hasło.'],
+                'email' => $email,
             ]);
             return;
         }
@@ -62,6 +89,8 @@ final class SecurityController extends AppController
 
     public function register(): void
     {
+        $this->requireHttps();
+
         if (!$this->isPost()) {
             $this->render('register', [
                 'pageTitle' => 'Rejestracja',
@@ -86,12 +115,24 @@ final class SecurityController extends AppController
             $errors[] = 'Podaj imię i nazwisko.';
         }
 
+        if (mb_strlen($name) > self::NAME_MAX_LENGTH) {
+            $errors[] = 'Imię i nazwisko może mieć maksymalnie ' . self::NAME_MAX_LENGTH . ' znaków.';
+        }
+
+        if (mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
+            $errors[] = 'E-mail może mieć maksymalnie ' . self::EMAIL_MAX_LENGTH . ' znaków.';
+        }
+
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $errors[] = 'Podaj poprawny adres e-mail.';
         }
 
-        if (mb_strlen($password) < 8) {
-            $errors[] = 'Hasło musi mieć co najmniej 8 znaków.';
+        if (mb_strlen($password) < self::PASSWORD_MIN_LENGTH) {
+            $errors[] = 'Hasło musi mieć co najmniej ' . self::PASSWORD_MIN_LENGTH . ' znaków.';
+        }
+
+        if (mb_strlen($password) > self::PASSWORD_MAX_LENGTH) {
+            $errors[] = 'Hasło może mieć maksymalnie ' . self::PASSWORD_MAX_LENGTH . ' znaków.';
         }
 
         if ($password !== $confirmation) {
@@ -114,7 +155,7 @@ final class SecurityController extends AppController
             return;
         }
 
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        $passwordHash = password_hash($password, PASSWORD_BCRYPT);
 
         try {
             $this->users->create($name, $email, $passwordHash);
@@ -145,6 +186,8 @@ final class SecurityController extends AppController
 
     public function logout(): void
     {
+        $this->requireHttps();
+
         $token = (string) ($_POST['csrfToken'] ?? '');
 
         if (!$this->isCsrfTokenValid($token)) {
@@ -168,5 +211,27 @@ final class SecurityController extends AppController
 
         session_destroy();
         $this->redirect('/login');
+    }
+
+    private function requireHttps(): void
+    {
+        $https = $_SERVER['HTTPS'] ?? '';
+        $forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+
+        $isHttps = ($https !== '' && $https !== 'off')
+            || $forwardedProto === 'https';
+
+        if ($isHttps) {
+            return;
+        }
+
+        http_response_code(403);
+        $this->render('not-found', [
+            'pageTitle' => 'Wymagane HTTPS',
+            'eyebrow' => 'Bezpieczeństwo',
+            'heading' => 'HTTPS',
+            'message' => 'Logowanie i rejestracja są dostępne tylko przez HTTPS (np. https://localhost:8443).',
+        ]);
+        exit;
     }
 }

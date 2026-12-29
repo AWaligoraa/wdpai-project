@@ -30,6 +30,7 @@
                             name="name"
                             type="text"
                             required
+                            maxlength="120"
                             autocomplete="name"
                             value="<?= htmlspecialchars((string) ($form['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                         >
@@ -41,6 +42,7 @@
                             name="email"
                             type="email"
                             required
+                            maxlength="255"
                             autocomplete="email"
                             value="<?= htmlspecialchars((string) ($form['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                         >
@@ -53,6 +55,7 @@
                             type="password"
                             required
                             minlength="8"
+                            maxlength="72"
                             autocomplete="new-password"
                         >
                     </p>
@@ -64,6 +67,7 @@
                             type="password"
                             required
                             minlength="8"
+                            maxlength="72"
                             autocomplete="new-password"
                         >
                     </p>
