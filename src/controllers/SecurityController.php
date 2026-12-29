@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Repository\UserRepository;
+use App\Service\MailService;
 use PDOException;
+use RuntimeException;
 use Throwable;
 
 final class SecurityController extends AppController
@@ -15,8 +17,10 @@ final class SecurityController extends AppController
     private const PASSWORD_MIN_LENGTH = 8;
     private const PASSWORD_MAX_LENGTH = 72;
 
-    public function __construct(private UserRepository $users)
-    {
+    public function __construct(
+        private UserRepository $users,
+        private MailService $mailer,
+    ) {
     }
 
     public function login(): void
@@ -24,9 +28,15 @@ final class SecurityController extends AppController
         $this->requireHttps();
 
         if (!$this->isPost()) {
+            $mailStatus = (string) ($_GET['mail'] ?? '');
+            if (!in_array($mailStatus, ['sent', 'failed'], true)) {
+                $mailStatus = '';
+            }
+
             $this->render('login', [
                 'pageTitle' => 'Logowanie',
-                'registered' => isset($_GET['registered']),
+                'registered' => ($_GET['registered'] ?? '') === '1',
+                'mailStatus' => $mailStatus,
             ]);
             return;
         }
@@ -181,7 +191,15 @@ final class SecurityController extends AppController
             return;
         }
 
-        $this->redirect('/login?registered=1');
+        try {
+            $this->mailer->sendWelcomeEmail($email, $name);
+            $mailStatus = 'sent';
+        } catch (RuntimeException $exception) {
+            error_log($exception->getMessage());
+            $mailStatus = 'failed';
+        }
+
+        $this->redirect('/login?registered=1&mail=' . $mailStatus);
     }
 
     public function logout(): void
