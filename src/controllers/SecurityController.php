@@ -92,6 +92,7 @@ final class SecurityController extends AppController
         $_SESSION['user_id'] = (int) $user->getId();
         $_SESSION['user_email'] = $user->getEmail();
         $_SESSION['user_name'] = $user->getName();
+        $_SESSION['user_role'] = $user->getRole();
         $_SESSION['logged_in_at'] = time();
 
         $this->redirect('/trails');
@@ -228,6 +229,7 @@ final class SecurityController extends AppController
         }
 
         session_destroy();
+        $this->preventCachedResponse();
         $this->redirect('/login');
     }
 

@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Trail;
 use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
+use App\Service\UploadService;
+use App\ValueObject\Exposure;
+use RuntimeException;
+use Throwable;
 
 final class TrailController extends AppController
 {
     public function __construct(
         private TrailRepository $trailRepository,
         private CruxRepository $cruxRepository,
+        private UploadService $uploads,
     ) {
     }
 
@@ -29,12 +35,75 @@ final class TrailController extends AppController
 
     public function create(): void
     {
-        $this->requireLogin();
+        $this->requireAdmin();
 
-        $this->render('trail-form', [
-            'pageTitle' => 'Dodaj szlak',
-            'currentUserName' => $_SESSION['user_name'] ?? '',
-        ]);
+        if (!$this->isPost()) {
+            $this->render('trail-form', [
+                'pageTitle' => 'Dodaj szlak',
+                'form' => [],
+                'errors' => [],
+            ]);
+            return;
+        }
+
+        $token = (string) ($_POST['csrfToken'] ?? '');
+        $form = $this->readTrailForm($_POST);
+        $errors = $this->validateTrailForm($form);
+
+        if (!$this->isCsrfTokenValid($token)) {
+            http_response_code(403);
+            $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
+        }
+
+        $photo = $_FILES['photo'] ?? [];
+        $imagePath = null;
+
+        if ($errors === [] && is_array($photo) && !$this->uploads->isEmpty($photo)) {
+            try {
+                $imagePath = $this->uploads->storeImage($photo, 'trails');
+            } catch (RuntimeException $exception) {
+                $errors[] = $exception->getMessage();
+            }
+        }
+
+        if ($errors !== []) {
+            $this->render('trail-form', [
+                'pageTitle' => 'Dodaj szlak',
+                'form' => $form,
+                'errors' => $errors,
+            ]);
+            return;
+        }
+
+        $trail = new Trail(
+            null,
+            $form['name'],
+            $form['region'] !== '' ? $form['region'] : null,
+            $form['description'] !== '' ? $form['description'] : null,
+            $form['length'],
+            $form['elevation'],
+            $form['duration'],
+            $form['exposure'],
+            $form['technical'],
+            $form['fitness'],
+            $form['hut'],
+            $imagePath,
+            $form['name'],
+        );
+
+        try {
+            $this->trailRepository->save($trail);
+        } catch (Throwable) {
+            $this->uploads->deletePublicFile($imagePath);
+            $this->render('trail-form', [
+                'pageTitle' => 'Dodaj szlak',
+                'form' => $form,
+                'errors' => ['Nie udało się zapisać szlaku. Spróbuj ponownie.'],
+            ]);
+            return;
+        }
+
+        $this->redirect('/trails/' . (int) $trail->getId());
     }
 
     public function show(int $id): void
@@ -56,6 +125,93 @@ final class TrailController extends AppController
             'trail' => $trail,
             'cruxes' => $cruxes,
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @return array{
+     *     name: string,
+     *     region: string,
+     *     description: string,
+     *     length: float,
+     *     elevation: int,
+     *     duration: float|null,
+     *     exposure: string,
+     *     technical: int,
+     *     fitness: int,
+     *     hut: bool
+     * }
+     */
+    private function readTrailForm(array $input): array
+    {
+        $durationRaw = trim((string) ($input['duration'] ?? ''));
+
+        return [
+            'name' => trim((string) ($input['name'] ?? '')),
+            'region' => trim((string) ($input['region'] ?? '')),
+            'description' => trim((string) ($input['description'] ?? '')),
+            'length' => (float) ($input['length'] ?? 0),
+            'elevation' => (int) ($input['elevation'] ?? 0),
+            'duration' => $durationRaw === '' ? null : (float) $durationRaw,
+            'exposure' => (string) ($input['exposure'] ?? ''),
+            'technical' => (int) ($input['difficulty'] ?? 0),
+            'fitness' => (int) ($input['fitness'] ?? 0),
+            'hut' => isset($input['hut']) && (string) $input['hut'] === '1',
+        ];
+    }
+
+    /**
+     * @param array{
+     *     name: string,
+     *     region: string,
+     *     description: string,
+     *     length: float,
+     *     elevation: int,
+     *     duration: float|null,
+     *     exposure: string,
+     *     technical: int,
+     *     fitness: int,
+     *     hut: bool
+     * } $form
+     * @return list<string>
+     */
+    private function validateTrailForm(array $form): array
+    {
+        $errors = [];
+
+        if ($form['name'] === '' || mb_strlen($form['name']) > 150) {
+            $errors[] = 'Podaj nazwę szlaku (maksymalnie 150 znaków).';
+        }
+
+        if (mb_strlen($form['region']) > 100) {
+            $errors[] = 'Region może mieć maksymalnie 100 znaków.';
+        }
+
+        if ($form['length'] < 0 || $form['length'] > 100) {
+            $errors[] = 'Podaj długość szlaku w kilometrach.';
+        }
+
+        if ($form['elevation'] < 0 || $form['elevation'] > 5000) {
+            $errors[] = 'Podaj przewyższenie w metrach.';
+        }
+
+        if ($form['duration'] !== null && ($form['duration'] < 0 || $form['duration'] > 99)) {
+            $errors[] = 'Podaj poprawny czas przejścia.';
+        }
+
+        if (!in_array($form['exposure'], Exposure::ALLOWED, true)) {
+            $errors[] = 'Wybierz poziom ekspozycji.';
+        }
+
+        if ($form['technical'] < 1 || $form['technical'] > 5) {
+            $errors[] = 'Trudność techniczna musi być w zakresie 1–5.';
+        }
+
+        if ($form['fitness'] < 1 || $form['fitness'] > 5) {
+            $errors[] = 'Wymagana kondycja musi być w zakresie 1–5.';
+        }
+
+        return $errors;
     }
 
     /**

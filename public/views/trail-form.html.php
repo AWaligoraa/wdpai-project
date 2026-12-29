@@ -3,63 +3,145 @@
             <p class="eyebrow">Panel administracyjny</p>
             <h1>Dodaj szlak</h1>
             <p>
-                Formularz nowego szlaku. Dostępny tylko dla zalogowanych użytkowników
+                Formularz nowego szlaku. Dostępny tylko dla administratora
                 <?php if (!empty($currentUserName)): ?>
                     (<?= htmlspecialchars((string) $currentUserName, ENT_QUOTES, 'UTF-8') ?>)
                 <?php endif; ?>.
-                Na razie nie zapisuje danych do bazy.
             </p>
         </section>
 
         <section class="card">
-            <form class="trail-form" method="get" action="/trails/new">
+            <?php if (($errors ?? []) !== []): ?>
+                <div class="auth-form__errors" role="alert">
+                    <ul>
+                        <?php foreach ($errors as $error): ?>
+                            <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+
+            <form class="trail-form" method="post" action="/trails/new" enctype="multipart/form-data">
+                <input
+                    type="hidden"
+                    name="csrfToken"
+                    value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+                >
                 <div class="form-grid">
                     <p class="field field-wide">
                         <label for="name">Nazwa szlaku</label>
-                        <input id="name" name="name" type="text" required>
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            required
+                            maxlength="150"
+                            value="<?= htmlspecialchars((string) ($form['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
                     </p>
                     <p class="field">
                         <label for="region">Region</label>
-                        <input id="region" name="region" type="text">
+                        <input
+                            id="region"
+                            name="region"
+                            type="text"
+                            maxlength="100"
+                            value="<?= htmlspecialchars((string) ($form['region'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
                     </p>
                     <p class="field field-wide">
                         <label for="description">Opis</label>
-                        <textarea id="description" name="description" rows="4"></textarea>
+                        <textarea id="description" name="description" rows="4"><?= htmlspecialchars((string) ($form['description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                     </p>
                     <p class="field">
                         <label for="length">Długość (km)</label>
-                        <input id="length" name="length" type="number" min="0" step="0.1">
+                        <input
+                            id="length"
+                            name="length"
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.1"
+                            required
+                            value="<?= htmlspecialchars((string) ($form['length'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
                     </p>
                     <p class="field">
                         <label for="elevation">Przewyższenie (m)</label>
-                        <input id="elevation" name="elevation" type="number" min="0">
+                        <input
+                            id="elevation"
+                            name="elevation"
+                            type="number"
+                            min="0"
+                            max="5000"
+                            required
+                            value="<?= htmlspecialchars((string) ($form['elevation'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
+                    </p>
+                    <p class="field">
+                        <label for="duration">Czas przejścia (h)</label>
+                        <input
+                            id="duration"
+                            name="duration"
+                            type="number"
+                            min="0"
+                            max="99"
+                            step="0.1"
+                            value="<?= htmlspecialchars((string) ($form['duration'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
                     </p>
                     <p class="field">
                         <label for="exposure">Ekspozycja</label>
                         <select id="exposure" name="exposure">
-                            <option value="niska">Niska</option>
-                            <option value="srednia">Średnia</option>
-                            <option value="wysoka">Wysoka</option>
+                            <?php foreach (['niska' => 'Niska', 'srednia' => 'Średnia', 'wysoka' => 'Wysoka', 'skrajna' => 'Skrajna'] as $value => $label): ?>
+                                <option
+                                    value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>"
+                                    <?= (($form['exposure'] ?? 'niska') === $value) ? 'selected' : '' ?>
+                                >
+                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </p>
                     <p class="field">
                         <label for="difficulty">Trudność techniczna</label>
-                        <input id="difficulty" name="difficulty" type="number" min="1" max="5">
+                        <input
+                            id="difficulty"
+                            name="difficulty"
+                            type="number"
+                            min="1"
+                            max="5"
+                            required
+                            value="<?= htmlspecialchars((string) ($form['technical'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
                     </p>
                     <p class="field">
                         <label for="fitness">Wymagana kondycja</label>
-                        <input id="fitness" name="fitness" type="number" min="1" max="5">
+                        <input
+                            id="fitness"
+                            name="fitness"
+                            type="number"
+                            min="1"
+                            max="5"
+                            required
+                            value="<?= htmlspecialchars((string) ($form['fitness'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
                     </p>
                     <p class="field field-checkbox">
                         <label for="hut">
-                            <input id="hut" name="hut" type="checkbox" value="1">
+                            <input
+                                id="hut"
+                                name="hut"
+                                type="checkbox"
+                                value="1"
+                                <?= !empty($form['hut']) ? 'checked' : '' ?>
+                            >
                             Schronisko po drodze
                         </label>
                     </p>
                     <p class="field field-wide">
                         <label for="photo">Zdjęcie główne</label>
-                        <input id="photo" name="photo" type="file" accept="image/*">
-                        <span class="meta">Na razie bez wgrywania pliku na serwer.</span>
+                        <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
                     </p>
                 </div>
                 <p class="form-actions">

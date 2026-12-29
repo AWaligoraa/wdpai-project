@@ -19,7 +19,7 @@ final class UserRepository
     public function findAll(): array
     {
         $statement = $this->database->query(
-            'SELECT id, name, email, password_hash, created_at, updated_at
+            'SELECT id, name, email, password_hash, role, created_at, updated_at
              FROM users
              ORDER BY created_at DESC'
         );
@@ -35,7 +35,7 @@ final class UserRepository
     public function find(int $id): ?User
     {
         $statement = $this->database->prepare(
-            'SELECT id, name, email, password_hash, created_at, updated_at
+            'SELECT id, name, email, password_hash, role, created_at, updated_at
              FROM users
              WHERE id = :id'
         );
@@ -50,7 +50,7 @@ final class UserRepository
     public function findByEmail(string $email): ?User
     {
         $statement = $this->database->prepare(
-            'SELECT id, name, email, password_hash, created_at, updated_at
+            'SELECT id, name, email, password_hash, role, created_at, updated_at
              FROM users
              WHERE LOWER(email) = LOWER(:email)
              LIMIT 1'
@@ -65,14 +65,15 @@ final class UserRepository
     public function create(string $name, string $email, string $passwordHash): int
     {
         $statement = $this->database->prepare(
-            'INSERT INTO users (name, email, password_hash)
-             VALUES (:name, :email, :password_hash)
+            'INSERT INTO users (name, email, password_hash, role)
+             VALUES (:name, :email, :password_hash, :role)
              RETURNING id'
         );
         $statement->execute([
             'name' => $name,
             'email' => $email,
             'password_hash' => $passwordHash,
+            'role' => User::ROLE_USER,
         ]);
 
         return (int) $statement->fetchColumn();
@@ -100,6 +101,7 @@ final class UserRepository
              SET name = :name,
                  email = :email,
                  password_hash = :password_hash,
+                 role = :role,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = :id'
         );
@@ -108,6 +110,7 @@ final class UserRepository
             'name' => $user->getName(),
             'email' => $user->getEmail(),
             'password_hash' => $user->getPasswordHash(),
+            'role' => $user->getRole(),
         ]);
     }
 
@@ -127,6 +130,7 @@ final class UserRepository
             (string) $row['name'],
             (string) $row['email'],
             (string) $row['password_hash'],
+            (string) ($row['role'] ?? User::ROLE_USER),
             new DateTimeImmutable((string) $row['created_at']),
             new DateTimeImmutable((string) $row['updated_at']),
         );
