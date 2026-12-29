@@ -44,6 +44,11 @@ $description = $trail->getDescription() ?? 'Brak opisu szlaku.';
 
         <section>
             <h2>Cruxy</h2>
+            <?php if (!empty($isAdmin)): ?>
+                <p class="form-actions">
+                    <a class="button" href="/trails/<?= (int) $trail->getId() ?>/cruxes/new">Dodaj crux</a>
+                </p>
+            <?php endif; ?>
             <?php if ($cruxes === []): ?>
                 <p class="meta">Brak cruxów dla tego szlaku.</p>
             <?php else: ?>

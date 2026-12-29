@@ -26,6 +26,14 @@ abstract class AppController
             $variables['currentUserName'] = $_SESSION['user_name'] ?? null;
         }
 
+        if (!isset($variables['currentUserRole'])) {
+            $variables['currentUserRole'] = $_SESSION['user_role'] ?? null;
+        }
+
+        if (!isset($variables['isAdmin'])) {
+            $variables['isAdmin'] = ($_SESSION['user_role'] ?? '') === 'ADMIN';
+        }
+
         extract($variables, EXTR_SKIP);
 
         ob_start();
@@ -53,9 +61,33 @@ abstract class AppController
 
     protected function requireLogin(): void
     {
+        $this->preventCachedResponse();
+
         if (empty($_SESSION['user_id'])) {
             $this->redirect('/login');
         }
+    }
+
+    protected function requireAdmin(): void
+    {
+        $this->requireLogin();
+
+        if (($_SESSION['user_role'] ?? '') !== 'ADMIN') {
+            http_response_code(403);
+            $this->render('not-found', [
+                'pageTitle' => 'Brak uprawnień',
+                'eyebrow' => 'Konto',
+                'heading' => '403',
+                'message' => 'Ta strona jest dostępna tylko dla administratora.',
+            ]);
+            exit;
+        }
+    }
+
+    protected function preventCachedResponse(): void
+    {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
     }
 
     protected function csrfToken(): string

@@ -5,7 +5,7 @@
             <li><a href="/">Strona główna</a></li>
             <li><a href="/trails">Szlaki</a></li>
             <li><a href="/#o-aplikacji">O aplikacji</a></li>
-            <?php if (!empty($currentUserId)): ?>
+            <?php if (!empty($isAdmin)): ?>
                 <li><a href="/trails/new">Dodaj szlak</a></li>
             <?php endif; ?>
         </ul>
@@ -29,6 +29,7 @@
         <?php if (!empty($currentUserId)): ?>
             <span class="meta auth-user">
                 <?= htmlspecialchars((string) ($currentUserName ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                (<?= htmlspecialchars((string) ($currentUserRole ?? 'USER'), ENT_QUOTES, 'UTF-8') ?>)
             </span>
             <form class="logout-form" method="post" action="/logout">
                 <input

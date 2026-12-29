@@ -70,6 +70,19 @@ final class CruxRepository
         return $cruxes;
     }
 
+    public function nextSortOrder(int $trailId): int
+    {
+        $statement = $this->database->prepare(
+            'SELECT COALESCE(MAX(sort_order), 0) + 1
+             FROM cruxes
+             WHERE trail_id = :trail_id'
+        );
+        $statement->bindValue('trail_id', $trailId, PDO::PARAM_INT);
+        $statement->execute();
+
+        return (int) $statement->fetchColumn();
+    }
+
     public function save(Crux $crux): void
     {
         $statement = $this->database->prepare(
