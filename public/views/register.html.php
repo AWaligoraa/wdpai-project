@@ -1,8 +1,8 @@
-<main class="page">
+<main class="page auth-layout">
         <section class="page-intro">
             <p class="eyebrow">Konto</p>
             <h1>Rejestracja</h1>
-            <p>Utwórz konto, aby dodawać i edytować szlaki.</p>
+            <p>Utwórz konto, aby zapisywać swoje decyzje i korzystać z aplikacji.</p>
         </section>
 
         <section class="card">

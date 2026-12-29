@@ -31,11 +31,18 @@ final class CruxController extends AppController
             return;
         }
 
+        $trail = $this->trailRepository->find($id);
+        if ($trail === null) {
+            $this->renderNotFound();
+            return;
+        }
+
         $media = $this->mediaRepository->findByCruxId($cruxId);
 
         $this->render('crux', [
             'pageTitle' => $crux->getName(),
             'trailId' => $id,
+            'trail' => $trail,
             'crux' => $crux,
             'mainImage' => $this->firstOfKind($media, CruxMedia::KIND_MAIN_IMAGE),
             'gallery' => $this->ofKind($media, CruxMedia::KIND_GALLERY_IMAGE),
