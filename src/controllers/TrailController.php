@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Trail;
+use App\Repository\CruxMediaRepository;
 use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
 use App\Service\UploadService;
@@ -17,6 +18,7 @@ final class TrailController extends AppController
     public function __construct(
         private TrailRepository $trailRepository,
         private CruxRepository $cruxRepository,
+        private CruxMediaRepository $mediaRepository,
         private UploadService $uploads,
     ) {
     }
@@ -125,6 +127,44 @@ final class TrailController extends AppController
             'trail' => $trail,
             'cruxes' => $cruxes,
         ]);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->requireAdmin();
+
+        $trail = $this->trailRepository->find($id);
+        if ($trail === null) {
+            http_response_code(404);
+            $this->render('not-found', [
+                'pageTitle' => 'Nie znaleziono strony',
+            ]);
+            return;
+        }
+
+        $token = (string) ($_POST['csrfToken'] ?? '');
+        if (!$this->isCsrfTokenValid($token)) {
+            http_response_code(403);
+            $this->render('not-found', [
+                'pageTitle' => 'Nie znaleziono strony',
+            ]);
+            return;
+        }
+
+        foreach ($this->cruxRepository->findByTrailId($id) as $crux) {
+            $cruxId = (int) $crux->getId();
+            foreach ($this->mediaRepository->findByCruxId($cruxId) as $media) {
+                $this->uploads->deletePublicFile($media->getPath());
+            }
+
+            $this->uploads->deletePublicFile($crux->getImagePath());
+            $this->uploads->deletePublicFile($crux->getVideoPath());
+        }
+
+        $this->uploads->deletePublicFile($trail->getImagePath());
+        $this->trailRepository->delete($id);
+
+        $this->redirect('/trails');
     }
 
     /**
