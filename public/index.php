@@ -14,7 +14,10 @@ use App\Routing;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-$isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+$isHttps = (
+    (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+);
 
 session_set_cookie_params([
     'lifetime' => 0,
