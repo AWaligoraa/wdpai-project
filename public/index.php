@@ -11,6 +11,7 @@ use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Service\MailService;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -35,11 +36,12 @@ $database = (new Database())->connect();
 $trailRepository = new TrailRepository($database);
 $cruxRepository = new CruxRepository($database);
 $userRepository = new UserRepository($database);
+$mailService = new MailService();
 
 $defaultController = new DefaultController();
 $trailController = new TrailController($trailRepository, $cruxRepository);
 $cruxController = new CruxController($cruxRepository);
-$securityController = new SecurityController($userRepository);
+$securityController = new SecurityController($userRepository, $mailService);
 
 $routing = new Routing();
 

@@ -7,7 +7,11 @@
 
         <section class="card">
             <?php if (!empty($registered)): ?>
-                <p class="meta" role="status">Konto zostało utworzone. Możesz się zalogować.</p>
+                <p class="message message--success" role="status">Konto zostało utworzone. Możesz się zalogować.</p>
+            <?php endif; ?>
+
+            <?php if (($mailStatus ?? '') === 'failed'): ?>
+                <p class="message message--warning" role="status">Nie udało się wysłać wiadomości powitalnej.</p>
             <?php endif; ?>
 
             <?php if (($errors ?? []) !== []): ?>
