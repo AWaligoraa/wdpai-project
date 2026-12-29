@@ -1,4 +1,4 @@
-<main class="page">
+<main class="page auth-layout">
         <section class="page-intro">
             <p class="eyebrow">Konto</p>
             <h1>Logowanie</h1>

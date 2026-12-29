@@ -7,11 +7,16 @@ if ($trailCount === 0 || $trailCount >= 5) {
 ?>
 <main class="page">
         <section class="page-intro">
-            <p class="eyebrow">Odkrywaj szlaki</p>
-            <h1>Szlaki</h1>
+            <p class="breadcrumbs">
+                <a href="/">Grań</a>
+                <span>/</span>
+                <span>Szlaki</span>
+            </p>
+            <p class="eyebrow">Odkrywaj Tatry</p>
+            <h1>Szlaki w Tatrach</h1>
             <p>
-                Filtry ustawiasz z boku jako zakresy od–do. Wyniki pojawiają się
-                obok, ze zdjęciem gdy je dodamy.
+                Ustaw filtry po lewej i porównaj ekspozycję, trudność,
+                długość oraz schroniska, zanim wybierzesz trasę.
             </p>
         </section>
 
@@ -187,13 +192,6 @@ if ($trailCount === 0 || $trailCount >= 5) {
                     <ul class="trail-results-list">
                         <?php foreach ($trails as $trail): ?>
                             <?php
-                            $metaParts = [];
-                            if ($trail->hasHut()) {
-                                $metaParts[] = 'Schronisko po drodze';
-                            } else {
-                                $metaParts[] = 'Ekspozycja ' . $trail->getExposureLabel();
-                            }
-                            $metaParts[] = 'trudność ' . $trail->getTechnical() . '/5';
                             $lengthLabel = str_replace('.', ',', (string) $trail->getLengthKm());
                             $durationHours = $trail->getDurationHours();
                             $durationLabel = $durationHours === null
@@ -212,6 +210,12 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                             height="520"
                                         >
                                     <?php endif; ?>
+                                    <div class="badge-row">
+                                        <span class="badge">Ekspozycja <?= htmlspecialchars($trail->getExposureLabel(), ENT_QUOTES, 'UTF-8') ?></span>
+                                        <?php if ($trail->hasHut()): ?>
+                                            <span class="badge badge-accent">Schronisko</span>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                                 <div class="trail-result-body">
                                     <h3>
@@ -219,16 +223,16 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                             <?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?>
                                         </a>
                                     </h3>
-                                    <p>
-                                        <?= htmlspecialchars($trail->getShortDescription(), ENT_QUOTES, 'UTF-8') ?>
+                                    <p class="param-row">
+                                        <span><strong><?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?> km</strong></span>
+                                        <span>+<?= (int) $trail->getElevationM() ?> m</span>
+                                        <span>ok. <?= htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8') ?> h</span>
+                                        <span>trudność <?= (int) $trail->getTechnical() ?>/5</span>
                                     </p>
                                     <p>
-                                        <?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?> km
-                                        · przewyższenie <?= (int) $trail->getElevationM() ?> m
-                                        · ok. <?= htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8') ?> h
+                                        <?= htmlspecialchars($trail->getShortDescription(120), ENT_QUOTES, 'UTF-8') ?>
                                     </p>
-                                    <p class="meta"><?= htmlspecialchars(implode(' · ', $metaParts), ENT_QUOTES, 'UTF-8') ?></p>
-                                    <a class="button" href="/trails/<?= (int) $trail->getId() ?>">Szczegóły</a>
+                                    <a class="button" href="/trails/<?= (int) $trail->getId() ?>">Pokaż szczegóły</a>
                                 </div>
                             </li>
                         <?php endforeach; ?>

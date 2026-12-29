@@ -1,4 +1,4 @@
-<main class="page">
+<main class="page form-layout">
         <section class="page-intro">
             <p class="eyebrow">Panel administracyjny</p>
             <h1>Dodaj szlak</h1>

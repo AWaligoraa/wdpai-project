@@ -33,6 +33,7 @@
     <footer class="site-footer">
         <p class="logo">Grań</p>
         <p>Szlaki, cruxy i schroniska w polskich Tatrach.</p>
+        <p>Zawrócenie ze szlaku to rozsądna decyzja, nie porażka.</p>
     </footer>
     <script src="/js/theme.js" defer></script>
 </body>

@@ -1,11 +1,22 @@
 <?php
 $lengthLabel = str_replace('.', ',', (string) $trail->getLengthKm()) . ' km';
-$difficultyLabel = $trail->getTechnical() . '/5';
+$durationHours = $trail->getDurationHours();
+$durationLabel = $durationHours === null
+    ? '—'
+    : str_replace('.', ',', (string) $durationHours) . ' h';
 $description = $trail->getDescription() ?? 'Brak opisu szlaku.';
+$region = $trail->getRegion() ?? 'Tatry';
 ?>
 <main class="page">
         <section class="page-intro">
-            <p class="eyebrow">Szlak <?= (int) $trail->getId() ?></p>
+            <p class="breadcrumbs">
+                <a href="/">Grań</a>
+                <span>/</span>
+                <a href="/trails">Szlaki</a>
+                <span>/</span>
+                <span><?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?></span>
+            </p>
+            <p class="eyebrow"><?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?></p>
             <h1><?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?></h1>
             <p>
                 Opis trasy, parametry i miejsca wymagające uwagi przed wyjściem
@@ -18,69 +29,100 @@ $description = $trail->getDescription() ?? 'Brak opisu szlaku.';
         if ($trailImagePath !== ''):
             $trailImageAlt = $trail->getImageAlt() ?? $trail->getName();
         ?>
-        <figure class="card">
+        <figure class="trail-hero">
             <img
-                class="media-image"
                 src="<?= htmlspecialchars($trailImagePath, ENT_QUOTES, 'UTF-8') ?>"
                 alt="<?= htmlspecialchars($trailImageAlt, ENT_QUOTES, 'UTF-8') ?>"
             >
         </figure>
         <?php endif; ?>
 
+        <ul class="spec-strip">
+            <li>
+                <span>Ekspozycja</span>
+                <strong><?= htmlspecialchars($trail->getExposureLabel(), ENT_QUOTES, 'UTF-8') ?></strong>
+            </li>
+            <li>
+                <span>Trudność</span>
+                <strong><?= (int) $trail->getTechnical() ?>/5</strong>
+            </li>
+            <li>
+                <span>Kondycja</span>
+                <strong><?= (int) $trail->getFitness() ?>/5</strong>
+            </li>
+            <li>
+                <span>Długość</span>
+                <strong><?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?></strong>
+            </li>
+            <li>
+                <span>Przewyższenie</span>
+                <strong>+<?= (int) $trail->getElevationM() ?> m</strong>
+            </li>
+            <li>
+                <span>Czas</span>
+                <strong><?= htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8') ?></strong>
+            </li>
+            <li>
+                <span>Schronisko</span>
+                <strong><?= $trail->hasHut() ? 'Tak' : 'Nie' ?></strong>
+            </li>
+        </ul>
+
         <section class="detail-grid">
             <article class="card">
-                <h2>Parametry</h2>
-                <dl class="spec-list">
-                    <div>
-                        <dt>Długość</dt>
-                        <dd><?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?></dd>
-                    </div>
-                    <div>
-                        <dt>Trudność</dt>
-                        <dd><?= htmlspecialchars($difficultyLabel, ENT_QUOTES, 'UTF-8') ?></dd>
-                    </div>
-                    <div>
-                        <dt>Ekspozycja</dt>
-                        <dd><?= htmlspecialchars($trail->getExposureLabel(), ENT_QUOTES, 'UTF-8') ?></dd>
-                    </div>
-                    <div>
-                        <dt>Przewyższenie</dt>
-                        <dd><?= (int) $trail->getElevationM() ?> m</dd>
-                    </div>
-                </dl>
+                <h2>Charakterystyka szlaku</h2>
+                <p><?= nl2br(htmlspecialchars($description, ENT_QUOTES, 'UTF-8')) ?></p>
             </article>
-
-            <article class="card">
-                <h2>Opis</h2>
-                <p><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></p>
+            <article class="card media-placeholder">
+                <h2>Mapa odcinka</h2>
+                <p>Tu będzie mapa z zaznaczonymi cruxami na trasie.</p>
             </article>
         </section>
 
         <section>
-            <h2>Cruxy</h2>
-            <?php if (!empty($isAdmin)): ?>
-                <p class="form-actions">
+            <div class="section-heading">
+                <h2>Kluczowe trudności</h2>
+                <?php if (!empty($isAdmin)): ?>
                     <a class="button" href="/trails/<?= (int) $trail->getId() ?>/cruxes/new">Dodaj crux</a>
-                </p>
-            <?php endif; ?>
+                <?php endif; ?>
+            </div>
             <?php if ($cruxes === []): ?>
                 <p class="meta">Brak cruxów dla tego szlaku.</p>
             <?php else: ?>
-                <ol class="card-grid crux-list">
+                <ol class="crux-list">
                     <?php foreach ($cruxes as $cruxItem): ?>
+                        <?php
+                        $cruxImage = $cruxItem->getImagePath() ?? '';
+                        $cruxDescription = $cruxItem->getDescription() ?? 'Brak opisu cruxu.';
+                        ?>
                         <li class="card">
-                            <h3><?= htmlspecialchars($cruxItem->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p class="meta">Crux <?= (int) $cruxItem->getSortOrder() ?></p>
-                            <a class="button" href="/trails/<?= (int) $trail->getId() ?>/cruxes/<?= (int) $cruxItem->getId() ?>">Zobacz crux</a>
+                            <?php if ($cruxImage !== ''): ?>
+                                <div class="trail-card-media">
+                                    <img
+                                        src="<?= htmlspecialchars($cruxImage, ENT_QUOTES, 'UTF-8') ?>"
+                                        alt="<?= htmlspecialchars($cruxItem->getName(), ENT_QUOTES, 'UTF-8') ?>"
+                                    >
+                                </div>
+                            <?php endif; ?>
+                            <div class="crux-card-body">
+                                <p class="meta">Crux <?= (int) $cruxItem->getSortOrder() ?></p>
+                                <h3><?= htmlspecialchars($cruxItem->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
+                                <p><?= htmlspecialchars($cruxDescription, ENT_QUOTES, 'UTF-8') ?></p>
+                                <a class="button" href="/trails/<?= (int) $trail->getId() ?>/cruxes/<?= (int) $cruxItem->getId() ?>">Zobacz szczegóły cruxu</a>
+                            </div>
                         </li>
                     <?php endforeach; ?>
                 </ol>
             <?php endif; ?>
         </section>
 
-        <section class="card media-placeholder">
-            <h2>Mapa</h2>
-            <p>Tu będzie mapa z zaznaczonymi cruxami.</p>
+        <section class="card">
+            <h2>Zanim wejdziesz na szlak</h2>
+            <p class="warning-box">
+                Sprawdź pogodę, komunikat TOPR i własne siły. Jeśli na cruxie
+                robi się tłoczno albo warunki się pogarszają, zawrócenie jest
+                właściwą decyzją.
+            </p>
         </section>
 
         <?php if (!empty($isAdmin)): ?>

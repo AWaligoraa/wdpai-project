@@ -4,7 +4,7 @@ $action = $isEdit
     ? '/trails/' . (int) $trail->getId() . '/cruxes/' . (int) $crux->getId() . '/edit'
     : '/trails/' . (int) $trail->getId() . '/cruxes/new';
 ?>
-<main class="page">
+<main class="page form-layout">
         <section class="page-intro">
             <p class="eyebrow">Panel administracyjny</p>
             <h1><?= $isEdit ? 'Edytuj crux' : 'Dodaj crux' ?></h1>

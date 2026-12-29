@@ -22,6 +22,26 @@ final class TrailRepository
     }
 
     /** @return list<Trail> */
+    public function findFeatured(int $limit = 3): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT ' . self::SELECT_COLUMNS . '
+             FROM trails
+             ORDER BY id ASC
+             LIMIT :limit'
+        );
+        $statement->bindValue('limit', $limit, PDO::PARAM_INT);
+        $statement->execute();
+
+        $trails = [];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $trails[] = $this->mapRowToTrail($row);
+        }
+
+        return $trails;
+    }
+
+    /** @return list<Trail> */
     public function findAll(): array
     {
         $statement = $this->database->query(

@@ -54,7 +54,7 @@ if (!empty($_SESSION['user_id'])) {
     }
 }
 
-$defaultController = new DefaultController();
+$defaultController = new DefaultController($trailRepository, $cruxRepository);
 $trailController = new TrailController(
     $trailRepository,
     $cruxRepository,
