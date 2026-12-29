@@ -45,6 +45,9 @@
                         src="<?= htmlspecialchars($mainImage->getPath(), ENT_QUOTES, 'UTF-8') ?>"
                         alt="<?= htmlspecialchars((string) ($mainImage->getAlt() ?? $crux->getName()), ENT_QUOTES, 'UTF-8') ?>"
                     >
+                    <?php if (!empty($mainImage->getAlt())): ?>
+                        <p class="meta"><?= htmlspecialchars((string) $mainImage->getAlt(), ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
                 <?php elseif ($crux->getImagePath()): ?>
                     <img
                         class="media-image"
@@ -76,11 +79,16 @@
             <?php else: ?>
                 <div class="media-grid">
                     <?php foreach ($gallery as $item): ?>
-                        <img
-                            class="media-image"
-                            src="<?= htmlspecialchars($item->getPath(), ENT_QUOTES, 'UTF-8') ?>"
-                            alt="<?= htmlspecialchars((string) ($item->getAlt() ?? $crux->getName()), ENT_QUOTES, 'UTF-8') ?>"
-                        >
+                        <figure class="media-preview">
+                            <img
+                                class="media-image"
+                                src="<?= htmlspecialchars($item->getPath(), ENT_QUOTES, 'UTF-8') ?>"
+                                alt="<?= htmlspecialchars((string) ($item->getAlt() ?? $crux->getName()), ENT_QUOTES, 'UTF-8') ?>"
+                            >
+                            <?php if (!empty($item->getAlt())): ?>
+                                <figcaption class="meta"><?= htmlspecialchars((string) $item->getAlt(), ENT_QUOTES, 'UTF-8') ?></figcaption>
+                            <?php endif; ?>
+                        </figure>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>

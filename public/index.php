@@ -55,7 +55,12 @@ if (!empty($_SESSION['user_id'])) {
 }
 
 $defaultController = new DefaultController();
-$trailController = new TrailController($trailRepository, $cruxRepository, $uploadService);
+$trailController = new TrailController(
+    $trailRepository,
+    $cruxRepository,
+    $cruxMediaRepository,
+    $uploadService,
+);
 $cruxController = new CruxController(
     $cruxRepository,
     $cruxMediaRepository,
@@ -81,6 +86,7 @@ $routing->get('/trails/{id}/cruxes/{cruxId}/edit', $cruxController, 'edit');
 $routing->post('/trails/{id}/cruxes/{cruxId}/edit', $cruxController, 'edit');
 $routing->post('/trails/{id}/cruxes/{cruxId}/delete', $cruxController, 'delete');
 $routing->get('/trails/{id}/cruxes/{cruxId}', $cruxController, 'showCrux');
+$routing->post('/trails/{id}/delete', $trailController, 'delete');
 $routing->get('/trails/{id}', $trailController, 'show');
 
 $routeFound = $routing->dispatch(
