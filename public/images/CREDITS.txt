@@ -1,3 +1,71 @@
+Zdjęcia szlaków i cruxów pochodzą z Wikimedia Commons.
+
+trail-morskie-oko.jpg
+  Morskie Oko, widok na Mięguszowieckie Szczyty
+  Autor: Aneta Pawska
+  Licencja: CC BY-SA 3.0 pl
+  https://commons.wikimedia.org/wiki/File:Morskie_Oko,_widok_na_Mięguszowieckie_Szczyty.jpg
+
+trail-rysy.jpg
+  Rysy znad Morskiego Oka
+  Autor: Vicka
+  Licencja: CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Morskie_oko,_Rysy_-_panoramio.jpg
+
+trail-giewont.jpg
+  Giewont
+  Autor: Opioła Jerzy
+  Licencja: CC BY 2.5
+  https://commons.wikimedia.org/wiki/File:Giewont_a4.jpg
+
+trail-kasprowy-wierch.jpg
+  Kasprowy Wierch
+  Autor: Tomekkucharczyk1994
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Kasprowy_Wierch.jpg
+
+trail-koscielec.jpg
+  Kościelec
+  Autor: Opioła Jerzy
+  Licencja: CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Kościelec_a2.jpg
+
+trail-swinica.jpg
+  Północna ściana Świnicy
+  Autor: PrzeStruś
+  Licencja: CC BY 2.5
+  https://commons.wikimedia.org/wiki/File:Północna_ściana_świnicy.JPG
+
+trail-zawrat.jpg
+  Zawrat, Stary Zawrat i Zawratowy Żleb
+  Autor: Jerzy Opioła
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Zawrat_T89.jpg
+
+trail-nosal.jpg
+  Nosal i Przełęcz Nosalowa
+  Autor: Jerzy Opioła
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Niosal_T.7.jpg
+
+trail-dolina-koscieliska.jpg
+  Dolina Kościeliska
+  Autor: Kapitel
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Tatry_Dolina_Koscieliska_dron_(1).jpg
+
+trail-dolina-chocholowska.jpg
+  Dolina Chochołowska
+  Autor: Kapitel
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Tatry_Dolina_Chocholowska_dron_(1).jpg
+
+trail-szpiglasowy-wierch.jpg
+  Szlak na Szpiglasową Przełęcz i Szpiglasowy Wierch
+  Autor: Jakub Hałun
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:20181006_Szlak_na_Szpiglasow%C4%85_Prze%C5%82%C4%99cz_w_Tatrach_1122_0077_DxO.jpg
+
 Zdjęcia cruxów pochodzą z Wikimedia Commons.
 
 crux-komin-lancuchy.jpg
@@ -35,3 +103,75 @@ crux-zleb-kozia-dolinka.jpg
   Autor: Krzysztof Dudzik-Górnicki
   Licencja: CC BY 3.0
   https://commons.wikimedia.org/wiki/File:Kozia_Dolinka.jpg
+
+crux-szpiglas-lancuchy.jpg
+  Łańcuchy na szlaku na Szpiglasową Przełęcz
+  Autor: ŁukaszWu
+  Licencja: CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:Szpiglasowa_szlak.JPG
+
+crux-szpiglas-lancuchy-2.jpg
+  Szlak na Szpiglasową Przełęcz
+  Autor: Aneta Pawska
+  Licencja: CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:Szpiglasowa_przelecz_-_szlak.jpg
+
+crux-rysy-przelaczka.jpg
+  Szlak na Rysy i Niżnie Rysy
+  Autor: Krzysztof Dudzik-Górnicki
+  Licencja: CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Rysy,_Niznie_Rysy_i_szlak.jpg
+
+crux-rysy-spod-szczytu.jpg
+  Północny wierzchołek Rysów ze szlaku
+  Autor: Krzysztof Dudzik-Górnicki
+  Licencja: CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Rysy,_widok_spod_szczytu.jpg
+
+crux-koscielec-plyty.jpg
+  Skalny odcinek pod szczytem Kościelca
+  Autor: kallerna
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Ko%C5%9Bcielec_view_8.jpg
+
+crux-koscielec-karb.jpg
+  Kościelec i Karb
+  Autor: Krzysztof Dudzik-Górnicki
+  Licencja: CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:Ko%C5%9Bcielec_i_Karb.jpg
+
+crux-swinica-szlak.jpg
+  Szlak na Świnicę
+  Autor: Tomasz Józefczak
+  Licencja: CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Szlak_na_%C5%9Awinic%C4%99_-_panoramio.jpg
+
+crux-swinica-szczyt.jpg
+  Widok ze szczytu Świnicy ku Dolinie Pięciu Stawów Polskich
+  Autor: Vavrik
+  Licencja: domena publiczna
+  https://commons.wikimedia.org/wiki/File:Svinica2.jpg
+
+crux-giewont-lancuchy.jpg
+  Szlak na Giewont
+  Autor: AlexGro
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Droga_na_Giewont.jpg
+
+crux-giewont-rozejscie.jpg
+  Rozejście szlaków pod szczytem Giewontu
+  Autor: Cybularny
+  Licencja: CC0
+  https://commons.wikimedia.org/wiki/File:2022_szlak_na_Giewont,_rozej%C5%9Bcie_pod_szczytem,_1.jpg
+
+crux-zawrat-zleb.jpg
+  Niebieski szlak na Zawrat
+  Autor: SkyMaja
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Szlak_na_Zawrat.JPG
+
+crux-zawrat-zleb-2.jpg
+  Zawratowy Żleb i Zawrat
+  Autor: Jerzy Opioła
+  Licencja: CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Zawratowy_%C5%BBleb_2T89.jpg

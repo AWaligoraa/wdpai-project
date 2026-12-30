@@ -192,6 +192,8 @@ Na istniejącej bazie, która powstała przed mapą GPX, trzeba dodać kolumnę 
 ```bash
 Get-Content database/10-trails-gpx.sql | docker compose exec -T db psql -U docker -d db
 Get-Content database/11-seed-trail-gpx.sql | docker compose exec -T db psql -U docker -d db
+Get-Content database/12-seed-more-trails.sql | docker compose exec -T db psql -U docker -d db
+Get-Content database/13-seed-szpiglas-and-cruxes.sql | docker compose exec -T db psql -U docker -d db
 ```
 
 Plik GPX można przygotować na [mapa-turystyczna.pl](https://mapa-turystyczna.pl/). Każda trasa w Grani jest pętlą albo przejściem w dwie strony, więc start jest też metą.
@@ -272,7 +274,7 @@ Konta demonstracyjne:
 | ADMIN | `admin@gran.local` | `Admin12345` |
 | USER | `user@gran.local` | `User12345` |
 
-W bazie są 3 szlaki: Orla Perć, Czerwone Wierchy i Dolina Pięciu Stawów. Orla Perć ma 3 cruxy ze zdjęciami. Każdy szlak demo ma plik GPX z pętlą i ponumerowanymi punktami. Dla Doliny Pięciu Stawów punkty to Palenica Białczańska, Wodogrzmoty Mickiewicza, Wodospad Siklawa, schronisko i ponownie Palenica Białczańska.
+W bazie jest 14 szlaków. Trzy pierwsze to Orla Perć, Czerwone Wierchy i Dolina Pięciu Stawów. Orla Perć ma 3 cruxy ze zdjęciami. Kolejne 10 to popularne pętle: Morskie Oko, Rysy, Giewont, Kasprowy Wierch, Kościelec, Świnica, Zawrat, Nosal, Dolina Kościeliska i Dolina Chochołowska. Jest też pętla na Szpiglasowy Wierch. Cruxy ze zdjęciami są na Orlej Perci, Szpiglasowym Wierchu, Rysach, Kościelcu, Świnicy, Giewoncie i Zawracie. Parametry nowych pętli pochodzą z mapa-turystyczna.pl i dotyczą przejścia w dwie strony. Każdy szlak demo ma zdjęcie profilowe oraz plik GPX z pętlą i ponumerowanymi punktami. Dla Doliny Pięciu Stawów punkty to Palenica Białczańska, Wodogrzmoty Mickiewicza, Wodospad Siklawa, schronisko i ponownie Palenica Białczańska.
 
 ## Testy
 
