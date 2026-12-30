@@ -26,6 +26,9 @@
         })();
     </script>
     <link rel="stylesheet" href="/css/style.css">
+    <?php if (!empty($includeMap)): ?>
+        <link rel="stylesheet" href="/js/leaflet/leaflet.css">
+    <?php endif; ?>
 </head>
 <body>
     <a class="skip-link" href="#tresc">Przejdź do treści</a>
@@ -40,5 +43,9 @@
     </footer>
     <script src="/js/theme.js" defer></script>
     <script src="/js/forms.js" defer></script>
+    <?php if (!empty($includeMap)): ?>
+        <script src="/js/leaflet/leaflet.js" defer></script>
+        <script src="/js/trail-map.js" defer></script>
+    <?php endif; ?>
 </body>
 </html>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Gran" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Czerwone Wierchy</name></metadata>
+  <wpt lat="49.270280" lon="19.980830"><ele>1010</ele><name>Kuźnice</name></wpt>
+  <wpt lat="49.236390" lon="19.933060"><ele>1725</ele><name>Przełęcz Kondracka</name></wpt>
+  <wpt lat="49.230280" lon="19.903890"><ele>2096</ele><name>Ciemniak</name></wpt>
+  <wpt lat="49.231390" lon="19.912220"><ele>2122</ele><name>Krzesanica</name></wpt>
+  <wpt lat="49.270280" lon="19.980830"><ele>1010</ele><name>Kuźnice</name></wpt>
+  <trk><name>Czerwone Wierchy</name><trkseg>
+    <trkpt lat="49.270280" lon="19.980830"><ele>1010</ele></trkpt>
+    <trkpt lat="49.266044" lon="19.974859"><ele>1099</ele></trkpt>
+    <trkpt lat="49.261808" lon="19.968888"><ele>1189</ele></trkpt>
+    <trkpt lat="49.257571" lon="19.962916"><ele>1278</ele></trkpt>
+    <trkpt lat="49.253335" lon="19.956945"><ele>1368</ele></trkpt>
+    <trkpt lat="49.249099" lon="19.950974"><ele>1457</ele></trkpt>
+    <trkpt lat="49.244862" lon="19.945003"><ele>1546</ele></trkpt>
+    <trkpt lat="49.240626" lon="19.939031"><ele>1636</ele></trkpt>
+    <trkpt lat="49.236390" lon="19.933060"><ele>1725</ele></trkpt>
+    <trkpt lat="49.235626" lon="19.929414"><ele>1771</ele></trkpt>
+    <trkpt lat="49.234862" lon="19.925767"><ele>1818</ele></trkpt>
+    <trkpt lat="49.234099" lon="19.922121"><ele>1864</ele></trkpt>
+    <trkpt lat="49.233335" lon="19.918475"><ele>1911</ele></trkpt>
+    <trkpt lat="49.232571" lon="19.914829"><ele>1957</ele></trkpt>
+    <trkpt lat="49.231808" lon="19.911183"><ele>2003</ele></trkpt>
+    <trkpt lat="49.231044" lon="19.907536"><ele>2050</ele></trkpt>
+    <trkpt lat="49.230280" lon="19.903890"><ele>2096</ele></trkpt>
+    <trkpt lat="49.230419" lon="19.904931"><ele>2099</ele></trkpt>
+    <trkpt lat="49.230558" lon="19.905973"><ele>2103</ele></trkpt>
+    <trkpt lat="49.230696" lon="19.907014"><ele>2106</ele></trkpt>
+    <trkpt lat="49.230835" lon="19.908055"><ele>2109</ele></trkpt>
+    <trkpt lat="49.230974" lon="19.909096"><ele>2112</ele></trkpt>
+    <trkpt lat="49.231112" lon="19.910138"><ele>2116</ele></trkpt>
+    <trkpt lat="49.231251" lon="19.911179"><ele>2119</ele></trkpt>
+    <trkpt lat="49.231390" lon="19.912220"><ele>2122</ele></trkpt>
+    <trkpt lat="49.236251" lon="19.920796"><ele>1983</ele></trkpt>
+    <trkpt lat="49.241112" lon="19.929372"><ele>1844</ele></trkpt>
+    <trkpt lat="49.245974" lon="19.937949"><ele>1705</ele></trkpt>
+    <trkpt lat="49.250835" lon="19.946525"><ele>1566</ele></trkpt>
+    <trkpt lat="49.255696" lon="19.955101"><ele>1427</ele></trkpt>
+    <trkpt lat="49.260557" lon="19.963678"><ele>1288</ele></trkpt>
+    <trkpt lat="49.265419" lon="19.972254"><ele>1149</ele></trkpt>
+    <trkpt lat="49.270280" lon="19.980830"><ele>1010</ele></trkpt>
+  </trkseg></trk>
+</gpx>

@@ -68,16 +68,60 @@ $region = $trail->getRegion() ?? 'Tatry';
             </li>
         </ul>
 
-        <section class="detail-grid">
-            <article class="card">
-                <h2>Charakterystyka szlaku</h2>
-                <p><?= nl2br(htmlspecialchars($description, ENT_QUOTES, 'UTF-8')) ?></p>
-            </article>
-            <article class="card media-placeholder">
-                <h2>Mapa odcinka</h2>
-                <p>Tu będzie mapa z zaznaczonymi cruxami na trasie.</p>
-            </article>
+        <section class="card">
+            <h2>Charakterystyka szlaku</h2>
+            <p><?= nl2br(htmlspecialchars($description, ENT_QUOTES, 'UTF-8')) ?></p>
         </section>
+
+        <?php if (!empty($mapData) && is_array($mapData)): ?>
+            <?php
+            $mapJson = json_encode($mapData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS);
+            ?>
+            <section class="trail-map-layout" aria-labelledby="mapa-trasy">
+                <article class="card">
+                    <h2 id="mapa-trasy">Mapa satelitarna</h2>
+                    <p class="meta">
+                        Trasa z pliku GPX.
+                        <?php if (!empty($mapData['isLoop'])): ?>
+                            Pętla: start i meta są w tym samym miejscu.
+                        <?php endif; ?>
+                    </p>
+                    <div
+                        id="trail-map"
+                        class="trail-map"
+                        role="img"
+                        aria-label="Mapa satelitarna trasy <?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?>"
+                    ></div>
+                    <p class="meta map-attribution">
+                        Podkład: Esri World Imagery. Trasa i profil wysokości pochodzą z pliku GPX.
+                    </p>
+                </article>
+                <article class="card">
+                    <h2>Profil wysokości</h2>
+                    <div id="trail-elevation" class="trail-elevation"></div>
+                    <h3>Ważniejsze punkty</h3>
+                    <ol class="waypoint-list">
+                        <?php foreach ($mapData['waypoints'] as $waypoint): ?>
+                            <li>
+                                <span class="waypoint-index"><?= (int) $waypoint['sort_order'] ?></span>
+                                <span>
+                                    <?= htmlspecialchars((string) $waypoint['name'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?php if ($waypoint['elevation_m'] !== null): ?>
+                                        <span class="meta"><?= (int) $waypoint['elevation_m'] ?> m n.p.m.</span>
+                                    <?php endif; ?>
+                                </span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                </article>
+            </section>
+            <script type="application/json" id="trail-map-data"><?= $mapJson !== false ? $mapJson : '{}' ?></script>
+        <?php else: ?>
+            <section class="card media-placeholder">
+                <h2>Mapa trasy</h2>
+                <p>Dla tego szlaku nie ma jeszcze pliku GPX. Administrator może wgrać trasę z mapa-turystyczna.pl.</p>
+            </section>
+        <?php endif; ?>
 
         <section>
             <div class="section-heading">

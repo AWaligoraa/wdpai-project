@@ -15,7 +15,7 @@ final class TrailRepository
 {
     private const SELECT_COLUMNS = 't.id, t.name, t.region, t.description, t.length_km, t.elevation_m,
         t.duration_hours, t.exposure, t.technical, t.fitness, t.has_hut, t.image_path, t.image_alt,
-        t.created_at, t.updated_at, COUNT(c.id) AS crux_count';
+        t.gpx_path, t.created_at, t.updated_at, COUNT(c.id) AS crux_count';
 
     private const FROM_WITH_CRUX_COUNT = 'FROM trails t
              LEFT JOIN cruxes c ON c.trail_id = t.id';
@@ -200,10 +200,10 @@ final class TrailRepository
         $statement = $this->database->prepare(
             'INSERT INTO trails (
                 name, region, description, length_km, elevation_m, duration_hours,
-                exposure, technical, fitness, has_hut, image_path, image_alt
+                exposure, technical, fitness, has_hut, image_path, image_alt, gpx_path
              ) VALUES (
                 :name, :region, :description, :length_km, :elevation_m, :duration_hours,
-                :exposure, :technical, :fitness, :has_hut, :image_path, :image_alt
+                :exposure, :technical, :fitness, :has_hut, :image_path, :image_alt, :gpx_path
              )
              RETURNING id'
         );
@@ -233,6 +233,7 @@ final class TrailRepository
                  has_hut = :has_hut,
                  image_path = :image_path,
                  image_alt = :image_alt,
+                 gpx_path = :gpx_path,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = :id'
         );
@@ -263,6 +264,7 @@ final class TrailRepository
         $statement->bindValue('has_hut', $trail->hasHut(), PDO::PARAM_BOOL);
         $statement->bindValue('image_path', $trail->getImagePath());
         $statement->bindValue('image_alt', $trail->getImageAlt());
+        $statement->bindValue('gpx_path', $trail->getGpxPath());
     }
 
     /**
@@ -291,6 +293,7 @@ final class TrailRepository
             $this->toBool($row['has_hut']),
             $row['image_path'] === null ? null : (string) $row['image_path'],
             $row['image_alt'] === null ? null : (string) $row['image_alt'],
+            ($row['gpx_path'] ?? null) === null || $row['gpx_path'] === '' ? null : (string) $row['gpx_path'],
             new DateTimeImmutable((string) $row['created_at']),
             new DateTimeImmutable((string) $row['updated_at']),
             (int) ($row['crux_count'] ?? 0),

@@ -14,6 +14,7 @@ Główne funkcje:
 
 - lista i filtrowanie szlaków,
 - szczegóły szlaku i cruxu,
+- mapa satelitarna, profil wysokości i punkty pętli z pliku GPX,
 - rejestracja, logowanie i wylogowanie,
 - role `USER` i `ADMIN`,
 - panel administratora: dodawanie szlaku, dodawanie, edycja i usuwanie cruxu, usuwanie szlaku,
@@ -25,7 +26,7 @@ Przepływ demo:
 
 1. Wejdź na stronę główną i otwórz listę szlaków.
 2. Ustaw filtry, np. ekspozycję wysoką.
-3. Otwórz Orlą Perć i jeden z cruxów.
+3. Otwórz Dolinę Pięciu Stawów i sprawdź mapę, profil wysokości oraz punkty pętli.
 4. Zaloguj się jako administrator i dodaj albo usuń crux.
 5. Zarejestruj nowe konto i sprawdź wiadomość w Mailpit.
 
@@ -71,7 +72,7 @@ Warstwy:
 - `src/Routing.php` — dopasowanie metody HTTP i adresu.
 - `src/controllers/` — odbiór żądania, walidacja i wybór widoku.
 - `src/Repository/` — zapytania SQL i mapowanie wierszy na obiekty.
-- `src/Service/` — upload plików i wysyłka poczty.
+- `src/Service/` — upload plików, odczyt GPX i wysyłka poczty.
 - `src/Model/`, `src/Dto/`, `src/ValueObject/` — dane domenowe.
 - `public/views/` — szablony HTML.
 
@@ -107,8 +108,20 @@ erDiagram
         boolean has_hut
         varchar image_path
         varchar image_alt
+        varchar gpx_path
         timestamptz created_at
         timestamptz updated_at
+    }
+
+    TRAIL_WAYPOINTS {
+        bigint id PK
+        bigint trail_id FK
+        varchar name
+        float latitude
+        float longitude
+        integer elevation_m
+        integer sort_order
+        timestamptz created_at
     }
 
     CRUXES {
@@ -134,6 +147,7 @@ erDiagram
     }
 
     TRAILS ||--o{ CRUXES : contains
+    TRAILS ||--o{ TRAIL_WAYPOINTS : marks
     CRUXES ||--o{ CRUX_MEDIA : has
 ```
 
@@ -145,7 +159,7 @@ erDiagram
 |---|---|---|
 | GET | `/` | Strona główna |
 | GET | `/trails` | Lista szlaków, filtry w query string |
-| GET | `/trails/{id}` | Szczegóły szlaku |
+| GET | `/trails/{id}` | Szczegóły szlaku, mapa GPX i profil wysokości |
 | GET | `/trails/{id}/cruxes/{cruxId}` | Szczegóły cruxu |
 | GET/POST | `/login` | Logowanie |
 | GET/POST | `/register` | Rejestracja |
@@ -171,7 +185,16 @@ WHERE c.id = :crux_id AND t.id = :trail_id
 
 Lista szlaków liczy cruxy przez `LEFT JOIN cruxes` i `COUNT`.
 
-Klucze obce mają `ON DELETE CASCADE`: usunięcie szlaku usuwa jego cruxy, a usunięcie cruxu usuwa media. Dzięki temu nie zostają osierocone rekordy.
+Klucze obce mają `ON DELETE CASCADE`: usunięcie szlaku usuwa jego cruxy i punkty GPX, a usunięcie cruxu usuwa media. Dzięki temu nie zostają osierocone rekordy.
+
+Na istniejącej bazie, która powstała przed mapą GPX, trzeba dodać kolumnę i tabelę:
+
+```bash
+Get-Content database/10-trails-gpx.sql | docker compose exec -T db psql -U docker -d db
+Get-Content database/11-seed-trail-gpx.sql | docker compose exec -T db psql -U docker -d db
+```
+
+Plik GPX można przygotować na [mapa-turystyczna.pl](https://mapa-turystyczna.pl/). Każda trasa w Grani jest pętlą albo przejściem w dwie strony, więc start jest też metą.
 
 ## Uruchomienie przez Docker
 
@@ -249,7 +272,7 @@ Konta demonstracyjne:
 | ADMIN | `admin@gran.local` | `Admin12345` |
 | USER | `user@gran.local` | `User12345` |
 
-W bazie są 3 szlaki: Orla Perć, Czerwone Wierchy i Dolina Pięciu Stawów. Orla Perć ma 3 cruxy ze zdjęciami.
+W bazie są 3 szlaki: Orla Perć, Czerwone Wierchy i Dolina Pięciu Stawów. Orla Perć ma 3 cruxy ze zdjęciami. Każdy szlak demo ma plik GPX z pętlą i ponumerowanymi punktami. Dla Doliny Pięciu Stawów punkty to Palenica Białczańska, Wodogrzmoty Mickiewicza, Wodospad Siklawa, schronisko i ponownie Palenica Białczańska.
 
 ## Testy
 

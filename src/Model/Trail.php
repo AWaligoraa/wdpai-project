@@ -27,6 +27,7 @@ final class Trail
         private bool $hasHut,
         private ?string $imagePath = null,
         private ?string $imageAlt = null,
+        private ?string $gpxPath = null,
         private ?DateTimeImmutable $createdAt = null,
         private ?DateTimeImmutable $updatedAt = null,
         private int $cruxCount = 0,
@@ -121,6 +122,11 @@ final class Trail
     public function getImageAlt(): ?string
     {
         return $this->imageAlt;
+    }
+
+    public function getGpxPath(): ?string
+    {
+        return $this->gpxPath;
     }
 
     public function getCreatedAt(): ?DateTimeImmutable

@@ -10,6 +10,7 @@ final class UploadService
 {
     private const IMAGE_MAX_BYTES = 5_242_880;
     private const VIDEO_MAX_BYTES = 52_428_800;
+    private const GPX_MAX_BYTES = 2_097_152;
 
     /** @var array<string, string> */
     private const IMAGE_TYPES = [
@@ -38,6 +39,52 @@ final class UploadService
     public function storeVideo(array $file, string $directory): string
     {
         return $this->store($file, $directory, self::VIDEO_TYPES, self::VIDEO_MAX_BYTES);
+    }
+
+    /**
+     * @param array<string, mixed> $file
+     */
+    public function storeGpx(array $file, string $directory): string
+    {
+        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($error !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Nie udało się wgrać pliku GPX.');
+        }
+
+        $tmpName = (string) ($file['tmp_name'] ?? '');
+        $originalName = strtolower((string) ($file['name'] ?? ''));
+        $size = (int) ($file['size'] ?? 0);
+
+        if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+            throw new RuntimeException('Nieprawidłowy plik GPX.');
+        }
+
+        if (!str_ends_with($originalName, '.gpx')) {
+            throw new RuntimeException('Dozwolony jest tylko plik .gpx.');
+        }
+
+        if ($size <= 0 || $size > self::GPX_MAX_BYTES) {
+            throw new RuntimeException('Plik GPX jest za duży albo pusty.');
+        }
+
+        $contents = file_get_contents($tmpName);
+        if ($contents === false || !str_contains($contents, '<gpx')) {
+            throw new RuntimeException('Plik nie wygląda na poprawny GPX.');
+        }
+
+        $targetDir = dirname(__DIR__, 2) . '/public/uploads/' . $directory;
+        if (!is_dir($targetDir) && !mkdir($targetDir, 0775, true) && !is_dir($targetDir)) {
+            throw new RuntimeException('Nie udało się utworzyć katalogu na pliki.');
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.gpx';
+        $destination = $targetDir . '/' . $filename;
+
+        if (!move_uploaded_file($tmpName, $destination)) {
+            throw new RuntimeException('Nie udało się zapisać pliku GPX.');
+        }
+
+        return '/uploads/' . $directory . '/' . $filename;
     }
 
     /**

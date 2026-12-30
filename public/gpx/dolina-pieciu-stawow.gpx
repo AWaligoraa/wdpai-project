@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Gran" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Dolina Pięciu Stawów</name></metadata>
+  <wpt lat="49.252780" lon="20.103610"><ele>982</ele><name>Palenica Białczańska</name></wpt>
+  <wpt lat="49.234170" lon="20.086390"><ele>1105</ele><name>Wodogrzmoty Mickiewicza</name></wpt>
+  <wpt lat="49.213890" lon="20.049170"><ele>1610</ele><name>Wodospad Siklawa</name></wpt>
+  <wpt lat="49.213060" lon="20.048060"><ele>1671</ele><name>Schronisko Dolina 5 Stawów</name></wpt>
+  <wpt lat="49.252780" lon="20.103610"><ele>982</ele><name>Palenica Białczańska</name></wpt>
+  <trk><name>Dolina Pięciu Stawów</name><trkseg>
+    <trkpt lat="49.252780" lon="20.103610"><ele>982</ele></trkpt>
+    <trkpt lat="49.250919" lon="20.101888"><ele>994</ele></trkpt>
+    <trkpt lat="49.249058" lon="20.100166"><ele>1007</ele></trkpt>
+    <trkpt lat="49.247197" lon="20.098444"><ele>1019</ele></trkpt>
+    <trkpt lat="49.245336" lon="20.096722"><ele>1031</ele></trkpt>
+    <trkpt lat="49.243475" lon="20.095000"><ele>1044</ele></trkpt>
+    <trkpt lat="49.241614" lon="20.093278"><ele>1056</ele></trkpt>
+    <trkpt lat="49.239753" lon="20.091556"><ele>1068</ele></trkpt>
+    <trkpt lat="49.237892" lon="20.089834"><ele>1080</ele></trkpt>
+    <trkpt lat="49.236031" lon="20.088112"><ele>1093</ele></trkpt>
+    <trkpt lat="49.234170" lon="20.086390"><ele>1105</ele></trkpt>
+    <trkpt lat="49.232142" lon="20.082668"><ele>1156</ele></trkpt>
+    <trkpt lat="49.230114" lon="20.078946"><ele>1206</ele></trkpt>
+    <trkpt lat="49.228086" lon="20.075224"><ele>1257</ele></trkpt>
+    <trkpt lat="49.226058" lon="20.071502"><ele>1307</ele></trkpt>
+    <trkpt lat="49.224030" lon="20.067780"><ele>1358</ele></trkpt>
+    <trkpt lat="49.222002" lon="20.064058"><ele>1408</ele></trkpt>
+    <trkpt lat="49.219974" lon="20.060336"><ele>1459</ele></trkpt>
+    <trkpt lat="49.217946" lon="20.056614"><ele>1509</ele></trkpt>
+    <trkpt lat="49.215918" lon="20.052892"><ele>1560</ele></trkpt>
+    <trkpt lat="49.213890" lon="20.049170"><ele>1610</ele></trkpt>
+    <trkpt lat="49.213807" lon="20.049059"><ele>1616</ele></trkpt>
+    <trkpt lat="49.213724" lon="20.048948"><ele>1622</ele></trkpt>
+    <trkpt lat="49.213641" lon="20.048837"><ele>1628</ele></trkpt>
+    <trkpt lat="49.213558" lon="20.048726"><ele>1634</ele></trkpt>
+    <trkpt lat="49.213475" lon="20.048615"><ele>1641</ele></trkpt>
+    <trkpt lat="49.213392" lon="20.048504"><ele>1647</ele></trkpt>
+    <trkpt lat="49.213309" lon="20.048393"><ele>1653</ele></trkpt>
+    <trkpt lat="49.213226" lon="20.048282"><ele>1659</ele></trkpt>
+    <trkpt lat="49.213143" lon="20.048171"><ele>1665</ele></trkpt>
+    <trkpt lat="49.213060" lon="20.048060"><ele>1671</ele></trkpt>
+    <trkpt lat="49.217032" lon="20.053615"><ele>1602</ele></trkpt>
+    <trkpt lat="49.221004" lon="20.059170"><ele>1533</ele></trkpt>
+    <trkpt lat="49.224976" lon="20.064725"><ele>1464</ele></trkpt>
+    <trkpt lat="49.228948" lon="20.070280"><ele>1395</ele></trkpt>
+    <trkpt lat="49.232920" lon="20.075835"><ele>1327</ele></trkpt>
+    <trkpt lat="49.236892" lon="20.081390"><ele>1258</ele></trkpt>
+    <trkpt lat="49.240864" lon="20.086945"><ele>1189</ele></trkpt>
+    <trkpt lat="49.244836" lon="20.092500"><ele>1120</ele></trkpt>
+    <trkpt lat="49.248808" lon="20.098055"><ele>1051</ele></trkpt>
+    <trkpt lat="49.252780" lon="20.103610"><ele>982</ele></trkpt>
+  </trkseg></trk>
+</gpx>
