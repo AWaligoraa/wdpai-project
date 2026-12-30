@@ -18,6 +18,8 @@
   --color-on-fill: #ffffff;
   --color-border: #d7d0c6;
   --color-surface-muted: #e8e2d6;
+  --color-link: #1f3d32;
+  --color-on-photo: #1c1917;
   --color-focus: rgb(31 61 50 / 35%);
   --color-warning-bg: #fff1f0;
   --color-warning: #9b2c2c;
@@ -44,6 +46,7 @@ html[data-theme="dark"] {
   --color-heading: #d5ebe0;
   --color-border: #5c534c;
   --color-surface-muted: #3a342f;
+  --color-link: #d5ebe0;
   --color-focus: rgb(213 235 224 / 45%);
   --color-warning-bg: #3a2422;
   --color-warning: #f0b4ae;
@@ -60,6 +63,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
   line-height: 1.55;
@@ -73,11 +77,34 @@ video {
 }
 
 a {
-  color: var(--color-brand);
+  color: var(--color-link);
 }
 
 a:hover {
   color: var(--color-accent);
+}
+
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;
+  z-index: 20;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-on-fill);
+  background: var(--color-brand);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
 }
 
 .site-header,
@@ -129,6 +156,7 @@ main > section {
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
 }
@@ -261,7 +289,7 @@ a.button-ghost:hover {
 
 .hero p,
 .page-intro p {
-  max-width: 38rem;
+  max-width: min(38rem, 100%);
   margin: 0 0 var(--space-2);
   color: var(--color-muted);
 }
@@ -323,7 +351,7 @@ a.button-ghost:hover {
 .hero-media-bar {
   position: absolute;
   background: rgb(255 255 255 / 94%);
-  color: var(--color-text);
+  color: var(--color-on-photo);
   box-shadow: var(--shadow-soft);
 }
 
@@ -371,7 +399,7 @@ a.button-ghost:hover {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-2) 0 0;
@@ -485,7 +513,7 @@ main > section,
 
 .badge {
   background: rgb(255 255 255 / 92%);
-  color: var(--color-heading);
+  color: var(--color-on-photo);
 }
 
 .badge-accent {
@@ -796,11 +824,26 @@ select {
   max-width: 40rem;
 }
 
+@media (max-width: 47.99rem) {
+  .site-header {
+    align-items: flex-start;
+  }
+
+  .nav-list,
+  .header-actions {
+    width: 100%;
+  }
+}
+
 @media (min-width: 48rem) {
   .hero,
   .detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .hero-media img {

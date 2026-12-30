@@ -8,3 +8,4 @@ docker/data/
 vendor/
 public/uploads/*
 !public/uploads/.gitkeep
+tmp-https-cookies.txt

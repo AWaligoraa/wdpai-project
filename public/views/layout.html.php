@@ -28,13 +28,17 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#tresc">Przejdź do treści</a>
     <?php require __DIR__ . '/nav.html.php'; ?>
+    <div id="tresc">
     <?= $content ?>
+    </div>
     <footer class="site-footer">
         <p class="logo">Grań</p>
         <p>Szlaki, cruxy i schroniska w polskich Tatrach.</p>
         <p>Zawrócenie ze szlaku to rozsądna decyzja, nie porażka.</p>
     </footer>
     <script src="/js/theme.js" defer></script>
+    <script src="/js/forms.js" defer></script>
 </body>
 </html>

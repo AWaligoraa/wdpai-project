@@ -24,7 +24,7 @@
                 </div>
             <?php endif; ?>
 
-            <form class="trail-form" method="post" action="/login">
+            <form class="trail-form" method="post" action="/login" data-validate="login" novalidate>
                 <input
                     type="hidden"
                     name="csrfToken"

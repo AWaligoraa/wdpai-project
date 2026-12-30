@@ -23,7 +23,7 @@ if ($trailCount === 0 || $trailCount >= 5) {
         <div class="trails-layout">
             <aside class="card filters-sidebar" aria-labelledby="filters-title">
                 <h2 id="filters-title">Filtry</h2>
-                <form class="filter-form" method="get" action="/trails">
+                <form class="filter-form" method="get" action="/trails" data-validate="filters" novalidate>
                     <fieldset class="filter-group">
                         <legend>Ekspozycja</legend>
                         <p class="field">
@@ -199,6 +199,11 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                 : str_replace('.', ',', (string) $durationHours);
                             $imagePath = $trail->getImagePath() ?? '';
                             $imageAlt = $trail->getImageAlt() ?? $trail->getName();
+                            $cruxCount = $trail->getCruxCount();
+                            $cruxLabel = $cruxCount === 1 ? '1 crux' : $cruxCount . ' cruxy';
+                            if ($cruxCount === 0 || $cruxCount >= 5) {
+                                $cruxLabel = $cruxCount . ' cruxów';
+                            }
                             ?>
                             <li class="card trail-result-card">
                                 <div class="trail-card-media">
@@ -228,6 +233,7 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                         <span>+<?= (int) $trail->getElevationM() ?> m</span>
                                         <span>ok. <?= htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8') ?> h</span>
                                         <span>trudność <?= (int) $trail->getTechnical() ?>/5</span>
+                                        <span><?= htmlspecialchars($cruxLabel, ENT_QUOTES, 'UTF-8') ?></span>
                                     </p>
                                     <p>
                                         <?= htmlspecialchars($trail->getShortDescription(120), ENT_QUOTES, 'UTF-8') ?>

@@ -26,7 +26,7 @@ $action = $isEdit
                 </div>
             <?php endif; ?>
 
-            <form class="trail-form" method="post" action="<?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?>" enctype="multipart/form-data">
+            <form class="trail-form" method="post" action="<?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?>" enctype="multipart/form-data" data-validate="crux" novalidate>
                 <input
                     type="hidden"
                     name="csrfToken"
