@@ -3,6 +3,7 @@ $isEdit = isset($trail) && $trail !== null;
 $action = $isEdit ? '/trails/' . (int) $trail->getId() . '/edit' : '/trails/new';
 $cancelHref = $isEdit ? '/trails/' . (int) $trail->getId() : '/trails';
 $currentImage = $isEdit ? (string) ($trail->getImagePath() ?? '') : '';
+$currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
 ?>
 <main class="page form-layout">
         <section class="page-intro">
@@ -158,6 +159,23 @@ $currentImage = $isEdit ? (string) ($trail->getImagePath() ?? '') : '';
                             >
                             <p class="meta">Zostaw pole puste, aby zachować obecne zdjęcie.</p>
                         </div>
+                    <?php endif; ?>
+                    <p class="field field-wide">
+                        <label for="gpx">Plik GPX trasy</label>
+                        <input id="gpx" name="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
+                        <span class="meta">
+                            Wgraj pętlę albo trasę w dwie strony z mapa-turystyczna.pl.
+                            Na mapie pojawią się punkty pośrednie z planera, a start będzie też metą.
+                        </span>
+                    </p>
+                    <?php if ($currentGpx !== ''): ?>
+                        <p class="field field-wide meta">
+                            Obecny plik:
+                            <a href="<?= htmlspecialchars($currentGpx, ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($currentGpx, ENT_QUOTES, 'UTF-8') ?>
+                            </a>.
+                            Zostaw pole puste, aby go zachować.
+                        </p>
                     <?php endif; ?>
                 </div>
                 <p class="form-actions">

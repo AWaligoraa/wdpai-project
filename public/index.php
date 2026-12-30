@@ -10,9 +10,12 @@ use App\Database;
 use App\Repository\CruxMediaRepository;
 use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
+use App\Repository\TrailWaypointRepository;
 use App\Repository\UserRepository;
 use App\Routing;
+use App\Service\GpxParser;
 use App\Service\MailService;
+use App\Service\MapaTurystycznaWaypointNamer;
 use App\Service\UploadService;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -36,11 +39,14 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $database = (new Database())->connect();
 $trailRepository = new TrailRepository($database);
+$trailWaypointRepository = new TrailWaypointRepository($database);
 $cruxRepository = new CruxRepository($database);
 $cruxMediaRepository = new CruxMediaRepository($database);
 $userRepository = new UserRepository($database);
 $mailService = new MailService();
 $uploadService = new UploadService();
+$gpxParser = new GpxParser();
+$waypointNamer = new MapaTurystycznaWaypointNamer();
 
 if (!empty($_SESSION['user_id'])) {
     $sessionUser = $userRepository->find((int) $_SESSION['user_id']);
@@ -60,6 +66,9 @@ $trailController = new TrailController(
     $cruxRepository,
     $cruxMediaRepository,
     $uploadService,
+    $trailWaypointRepository,
+    $gpxParser,
+    $waypointNamer,
 );
 $cruxController = new CruxController(
     $cruxRepository,

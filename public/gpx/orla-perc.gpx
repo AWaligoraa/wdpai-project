@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Gran" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Orla Perć</name></metadata>
+  <wpt lat="49.218610" lon="20.011390"><ele>2159</ele><name>Zawrat</name></wpt>
+  <wpt lat="49.219720" lon="20.020280"><ele>2137</ele><name>Kozia Przełęcz</name></wpt>
+  <wpt lat="49.218060" lon="20.028610"><ele>2291</ele><name>Kozi Wierch</name></wpt>
+  <wpt lat="49.218610" lon="20.011390"><ele>2159</ele><name>Zawrat</name></wpt>
+  <trk><name>Orla Perć</name><trkseg>
+    <trkpt lat="49.218610" lon="20.011390"><ele>2159</ele></trkpt>
+    <trkpt lat="49.218749" lon="20.012501"><ele>2156</ele></trkpt>
+    <trkpt lat="49.218888" lon="20.013613"><ele>2154</ele></trkpt>
+    <trkpt lat="49.219026" lon="20.014724"><ele>2151</ele></trkpt>
+    <trkpt lat="49.219165" lon="20.015835"><ele>2148</ele></trkpt>
+    <trkpt lat="49.219304" lon="20.016946"><ele>2145</ele></trkpt>
+    <trkpt lat="49.219442" lon="20.018057"><ele>2143</ele></trkpt>
+    <trkpt lat="49.219581" lon="20.019169"><ele>2140</ele></trkpt>
+    <trkpt lat="49.219720" lon="20.020280"><ele>2137</ele></trkpt>
+    <trkpt lat="49.219513" lon="20.021321"><ele>2156</ele></trkpt>
+    <trkpt lat="49.219305" lon="20.022362"><ele>2176</ele></trkpt>
+    <trkpt lat="49.219098" lon="20.023404"><ele>2195</ele></trkpt>
+    <trkpt lat="49.218890" lon="20.024445"><ele>2214</ele></trkpt>
+    <trkpt lat="49.218682" lon="20.025486"><ele>2233</ele></trkpt>
+    <trkpt lat="49.218475" lon="20.026528"><ele>2253</ele></trkpt>
+    <trkpt lat="49.218268" lon="20.027569"><ele>2272</ele></trkpt>
+    <trkpt lat="49.218060" lon="20.028610"><ele>2291</ele></trkpt>
+    <trkpt lat="49.218129" lon="20.026457"><ele>2275</ele></trkpt>
+    <trkpt lat="49.218198" lon="20.024305"><ele>2258</ele></trkpt>
+    <trkpt lat="49.218266" lon="20.022153"><ele>2242</ele></trkpt>
+    <trkpt lat="49.218335" lon="20.020000"><ele>2225</ele></trkpt>
+    <trkpt lat="49.218404" lon="20.017847"><ele>2209</ele></trkpt>
+    <trkpt lat="49.218472" lon="20.015695"><ele>2192</ele></trkpt>
+    <trkpt lat="49.218541" lon="20.013542"><ele>2176</ele></trkpt>
+    <trkpt lat="49.218610" lon="20.011390"><ele>2159</ele></trkpt>
+  </trkseg></trk>
+</gpx>

@@ -8,6 +8,9 @@ use App\Model\Trail;
 use App\Repository\CruxMediaRepository;
 use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
+use App\Repository\TrailWaypointRepository;
+use App\Service\GpxParser;
+use App\Service\MapaTurystycznaWaypointNamer;
 use App\Service\UploadService;
 use App\ValueObject\Exposure;
 use RuntimeException;
@@ -20,6 +23,9 @@ final class TrailController extends AppController
         private CruxRepository $cruxRepository,
         private CruxMediaRepository $mediaRepository,
         private UploadService $uploads,
+        private TrailWaypointRepository $waypointRepository,
+        private GpxParser $gpxParser,
+        private MapaTurystycznaWaypointNamer $waypointNamer,
     ) {
     }
 
@@ -54,7 +60,10 @@ final class TrailController extends AppController
         }
 
         $photo = $_FILES['photo'] ?? [];
+        $gpxFile = $_FILES['gpx'] ?? [];
         $imagePath = null;
+        $gpxPath = null;
+        $parsedGpx = null;
 
         if ($errors === [] && is_array($photo) && !$this->uploads->isEmpty($photo)) {
             try {
@@ -64,7 +73,17 @@ final class TrailController extends AppController
             }
         }
 
+        if ($errors === [] && is_array($gpxFile) && !$this->uploads->isEmpty($gpxFile)) {
+            try {
+                [$gpxPath, $parsedGpx] = $this->storeAndParseGpx($gpxFile);
+            } catch (RuntimeException $exception) {
+                $errors[] = $exception->getMessage();
+            }
+        }
+
         if ($errors !== []) {
+            $this->uploads->deletePublicFile($imagePath);
+            $this->uploads->deletePublicFile($gpxPath);
             $this->renderTrailForm(null, $form, $errors);
             return;
         }
@@ -83,12 +102,17 @@ final class TrailController extends AppController
             $form['hut'],
             $imagePath,
             $form['name'],
+            $gpxPath,
         );
 
         try {
             $this->trailRepository->save($trail);
+            if ($parsedGpx !== null) {
+                $this->waypointRepository->replaceForTrail((int) $trail->getId(), $parsedGpx['waypoints']);
+            }
         } catch (Throwable) {
             $this->uploads->deletePublicFile($imagePath);
+            $this->uploads->deletePublicFile($gpxPath);
             $this->renderTrailForm(null, $form, ['Nie udało się zapisać szlaku. Spróbuj ponownie.']);
             return;
         }
@@ -124,9 +148,13 @@ final class TrailController extends AppController
         }
 
         $photo = $_FILES['photo'] ?? [];
+        $gpxFile = $_FILES['gpx'] ?? [];
         $imagePath = $trail->getImagePath();
         $imageAlt = $trail->getImageAlt() ?? $form['name'];
+        $gpxPath = $trail->getGpxPath();
         $uploadedPath = null;
+        $uploadedGpxPath = null;
+        $parsedGpx = null;
 
         if ($errors === [] && is_array($photo) && !$this->uploads->isEmpty($photo)) {
             try {
@@ -138,7 +166,18 @@ final class TrailController extends AppController
             }
         }
 
+        if ($errors === [] && is_array($gpxFile) && !$this->uploads->isEmpty($gpxFile)) {
+            try {
+                [$uploadedGpxPath, $parsedGpx] = $this->storeAndParseGpx($gpxFile);
+                $gpxPath = $uploadedGpxPath;
+            } catch (RuntimeException $exception) {
+                $errors[] = $exception->getMessage();
+            }
+        }
+
         if ($errors !== []) {
+            $this->uploads->deletePublicFile($uploadedPath);
+            $this->uploads->deletePublicFile($uploadedGpxPath);
             $this->renderTrailForm($trail, $form, $errors);
             return;
         }
@@ -157,6 +196,7 @@ final class TrailController extends AppController
             $form['hut'],
             $imagePath,
             $imageAlt,
+            $gpxPath,
             $trail->getCreatedAt(),
             $trail->getUpdatedAt(),
             $trail->getCruxCount(),
@@ -164,14 +204,22 @@ final class TrailController extends AppController
 
         try {
             $this->trailRepository->update($updated);
+            if ($parsedGpx !== null) {
+                $this->waypointRepository->replaceForTrail($id, $parsedGpx['waypoints']);
+            }
         } catch (Throwable) {
             $this->uploads->deletePublicFile($uploadedPath);
+            $this->uploads->deletePublicFile($uploadedGpxPath);
             $this->renderTrailForm($trail, $form, ['Nie udało się zapisać zmian. Spróbuj ponownie.']);
             return;
         }
 
         if ($uploadedPath !== null) {
             $this->uploads->deletePublicFile($trail->getImagePath());
+        }
+
+        if ($uploadedGpxPath !== null) {
+            $this->uploads->deletePublicFile($trail->getGpxPath());
         }
 
         $this->redirect('/trails/' . $id);
@@ -190,11 +238,14 @@ final class TrailController extends AppController
         }
 
         $cruxes = $this->cruxRepository->findByTrailId($id);
+        $mapData = $this->buildMapData($trail);
 
         $this->render('trail', [
             'pageTitle' => $trail->getName(),
             'trail' => $trail,
             'cruxes' => $cruxes,
+            'mapData' => $mapData,
+            'includeMap' => $mapData !== null,
         ]);
     }
 
@@ -231,6 +282,7 @@ final class TrailController extends AppController
         }
 
         $this->uploads->deletePublicFile($trail->getImagePath());
+        $this->uploads->deletePublicFile($trail->getGpxPath());
         $this->trailRepository->delete($id);
 
         $this->redirect('/trails');
@@ -429,6 +481,118 @@ final class TrailController extends AppController
         }
 
         return $number;
+    }
+
+    /**
+     * @param array<string, mixed> $file
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private function storeAndParseGpx(array $file): array
+    {
+        $gpxPath = $this->uploads->storeGpx($file, 'gpx');
+        $absolutePath = $this->absolutePublicPath($gpxPath);
+
+        try {
+            if ($absolutePath === null) {
+                throw new RuntimeException('Nie udało się odczytać wgranego pliku GPX.');
+            }
+
+            $parsed = $this->gpxParser->parseFile($absolutePath);
+            $parsed['waypoints'] = $this->waypointNamer->enrich(
+                $parsed['routeUrl'] ?? null,
+                $parsed['waypoints'],
+            );
+        } catch (RuntimeException $exception) {
+            $this->uploads->deletePublicFile($gpxPath);
+            throw $exception;
+        }
+
+        return [$gpxPath, $parsed];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function buildMapData(Trail $trail): ?array
+    {
+        $absolutePath = $this->absolutePublicPath($trail->getGpxPath());
+        if ($absolutePath === null) {
+            return null;
+        }
+
+        try {
+            $parsed = $this->gpxParser->parseFile($absolutePath);
+        } catch (RuntimeException) {
+            return null;
+        }
+
+        $storedWaypoints = $this->waypointRepository->findByTrailId((int) $trail->getId());
+        $parsedWaypoints = $parsed['waypoints'];
+        $storedPayload = [];
+
+        foreach ($storedWaypoints as $waypoint) {
+            $storedPayload[] = [
+                'name' => $waypoint->getName(),
+                'latitude' => $waypoint->getLatitude(),
+                'longitude' => $waypoint->getLongitude(),
+                'elevation_m' => $waypoint->getElevationM(),
+                'sort_order' => $waypoint->getSortOrder(),
+            ];
+        }
+
+        $storedLooksComplete = count($storedPayload) === count($parsedWaypoints)
+            && count($storedPayload) > 2
+            && !$this->waypointNamer->hasGenericNames($storedPayload);
+
+        if ($storedLooksComplete) {
+            $waypoints = $storedPayload;
+        } else {
+            $parsedWaypoints = $this->waypointNamer->enrich(
+                $parsed['routeUrl'] ?? null,
+                $parsedWaypoints,
+            );
+            $this->waypointRepository->replaceForTrail((int) $trail->getId(), $parsedWaypoints);
+
+            $waypoints = [];
+            foreach ($parsedWaypoints as $index => $waypoint) {
+                $waypoints[] = [
+                    'name' => $waypoint['name'],
+                    'latitude' => $waypoint['latitude'],
+                    'longitude' => $waypoint['longitude'],
+                    'elevation_m' => $waypoint['elevation_m'],
+                    'sort_order' => $index + 1,
+                ];
+            }
+        }
+
+        return [
+            'points' => $parsed['points'],
+            'waypoints' => $waypoints,
+            'isLoop' => $parsed['isLoop'],
+            'distanceKm' => $parsed['distanceKm'],
+            'elevationGainM' => $parsed['elevationGainM'],
+            'minElevationM' => $parsed['minElevationM'],
+            'maxElevationM' => $parsed['maxElevationM'],
+        ];
+    }
+
+    private function absolutePublicPath(?string $publicPath): ?string
+    {
+        if ($publicPath === null || $publicPath === '') {
+            return null;
+        }
+
+        if (!str_starts_with($publicPath, '/gpx/') && !str_starts_with($publicPath, '/uploads/gpx/')) {
+            return null;
+        }
+
+        if (str_contains($publicPath, '..')) {
+            return null;
+        }
+
+        $absolutePath = dirname(__DIR__, 2) . '/public' . $publicPath;
+
+        return is_file($absolutePath) ? $absolutePath : null;
     }
 
     private function optionalFloat(mixed $value, float $min, float $max): ?float

@@ -108,6 +108,14 @@ function validateTrailForm(form) {
         errors.push('Wymagana kondycja musi być w zakresie 1–5.');
     }
 
+    const gpxField = form.elements.namedItem('gpx');
+    if (gpxField && gpxField.files && gpxField.files.length > 0) {
+        const fileName = gpxField.files[0].name.toLowerCase();
+        if (!fileName.endsWith('.gpx')) {
+            errors.push('Wgraj trasę jako plik .gpx.');
+        }
+    }
+
     return errors;
 }
 
