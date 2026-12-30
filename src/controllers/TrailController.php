@@ -40,11 +40,7 @@ final class TrailController extends AppController
         $this->requireAdmin();
 
         if (!$this->isPost()) {
-            $this->render('trail-form', [
-                'pageTitle' => 'Dodaj szlak',
-                'form' => [],
-                'errors' => [],
-            ]);
+            $this->renderTrailForm(null, [], []);
             return;
         }
 
@@ -69,11 +65,7 @@ final class TrailController extends AppController
         }
 
         if ($errors !== []) {
-            $this->render('trail-form', [
-                'pageTitle' => 'Dodaj szlak',
-                'form' => $form,
-                'errors' => $errors,
-            ]);
+            $this->renderTrailForm(null, $form, $errors);
             return;
         }
 
@@ -97,15 +89,92 @@ final class TrailController extends AppController
             $this->trailRepository->save($trail);
         } catch (Throwable) {
             $this->uploads->deletePublicFile($imagePath);
-            $this->render('trail-form', [
-                'pageTitle' => 'Dodaj szlak',
-                'form' => $form,
-                'errors' => ['Nie udało się zapisać szlaku. Spróbuj ponownie.'],
-            ]);
+            $this->renderTrailForm(null, $form, ['Nie udało się zapisać szlaku. Spróbuj ponownie.']);
             return;
         }
 
         $this->redirect('/trails/' . (int) $trail->getId());
+    }
+
+    public function edit(int $id): void
+    {
+        $this->requireAdmin();
+
+        $trail = $this->trailRepository->find($id);
+        if ($trail === null) {
+            http_response_code(404);
+            $this->render('not-found', [
+                'pageTitle' => 'Nie znaleziono strony',
+            ]);
+            return;
+        }
+
+        if (!$this->isPost()) {
+            $this->renderTrailForm($trail, $this->formFromTrail($trail), []);
+            return;
+        }
+
+        $token = (string) ($_POST['csrfToken'] ?? '');
+        $form = $this->readTrailForm($_POST);
+        $errors = $this->validateTrailForm($form);
+
+        if (!$this->isCsrfTokenValid($token)) {
+            http_response_code(403);
+            $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
+        }
+
+        $photo = $_FILES['photo'] ?? [];
+        $imagePath = $trail->getImagePath();
+        $imageAlt = $trail->getImageAlt() ?? $form['name'];
+        $uploadedPath = null;
+
+        if ($errors === [] && is_array($photo) && !$this->uploads->isEmpty($photo)) {
+            try {
+                $uploadedPath = $this->uploads->storeImage($photo, 'trails');
+                $imagePath = $uploadedPath;
+                $imageAlt = $form['name'];
+            } catch (RuntimeException $exception) {
+                $errors[] = $exception->getMessage();
+            }
+        }
+
+        if ($errors !== []) {
+            $this->renderTrailForm($trail, $form, $errors);
+            return;
+        }
+
+        $updated = new Trail(
+            $id,
+            $form['name'],
+            $form['region'] !== '' ? $form['region'] : null,
+            $form['description'] !== '' ? $form['description'] : null,
+            $form['length'],
+            $form['elevation'],
+            $form['duration'],
+            $form['exposure'],
+            $form['technical'],
+            $form['fitness'],
+            $form['hut'],
+            $imagePath,
+            $imageAlt,
+            $trail->getCreatedAt(),
+            $trail->getUpdatedAt(),
+            $trail->getCruxCount(),
+        );
+
+        try {
+            $this->trailRepository->update($updated);
+        } catch (Throwable) {
+            $this->uploads->deletePublicFile($uploadedPath);
+            $this->renderTrailForm($trail, $form, ['Nie udało się zapisać zmian. Spróbuj ponownie.']);
+            return;
+        }
+
+        if ($uploadedPath !== null) {
+            $this->uploads->deletePublicFile($trail->getImagePath());
+        }
+
+        $this->redirect('/trails/' . $id);
     }
 
     public function show(int $id): void
@@ -165,6 +234,61 @@ final class TrailController extends AppController
         $this->trailRepository->delete($id);
 
         $this->redirect('/trails');
+    }
+
+    /**
+     * @param array{
+     *     name: string,
+     *     region: string,
+     *     description: string,
+     *     length: float,
+     *     elevation: int,
+     *     duration: float|null,
+     *     exposure: string,
+     *     technical: int,
+     *     fitness: int,
+     *     hut: bool
+     * } $form
+     * @param list<string> $errors
+     */
+    private function renderTrailForm(?Trail $trail, array $form, array $errors): void
+    {
+        $this->render('trail-form', [
+            'pageTitle' => $trail === null ? 'Dodaj szlak' : 'Edytuj szlak',
+            'trail' => $trail,
+            'form' => $form,
+            'errors' => $errors,
+        ]);
+    }
+
+    /**
+     * @return array{
+     *     name: string,
+     *     region: string,
+     *     description: string,
+     *     length: float,
+     *     elevation: int,
+     *     duration: float|null,
+     *     exposure: string,
+     *     technical: int,
+     *     fitness: int,
+     *     hut: bool
+     * }
+     */
+    private function formFromTrail(Trail $trail): array
+    {
+        return [
+            'name' => $trail->getName(),
+            'region' => (string) $trail->getRegion(),
+            'description' => (string) $trail->getDescription(),
+            'length' => $trail->getLengthKm(),
+            'elevation' => $trail->getElevationM(),
+            'duration' => $trail->getDurationHours(),
+            'exposure' => $trail->getExposure(),
+            'technical' => $trail->getTechnical(),
+            'fitness' => $trail->getFitness(),
+            'hut' => $trail->hasHut(),
+        ];
     }
 
     /**
