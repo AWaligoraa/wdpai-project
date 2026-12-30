@@ -151,6 +151,7 @@ erDiagram
 | GET/POST | `/register` | Rejestracja |
 | POST | `/logout` | Wylogowanie |
 | GET/POST | `/trails/new` | Dodanie szlaku, tylko ADMIN |
+| GET/POST | `/trails/{id}/edit` | Edycja szlaku, tylko ADMIN |
 | GET/POST | `/trails/{id}/cruxes/new` | Dodanie cruxu, tylko ADMIN |
 | GET/POST | `/trails/{id}/cruxes/{cruxId}/edit` | Edycja cruxu, tylko ADMIN |
 | POST | `/trails/{id}/cruxes/{cruxId}/delete` | Usunięcie cruxu, tylko ADMIN |

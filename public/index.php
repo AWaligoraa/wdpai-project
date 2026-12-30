@@ -80,6 +80,8 @@ $routing->post('/logout', $securityController, 'logout');
 $routing->get('/trails', $trailController, 'index');
 $routing->get('/trails/new', $trailController, 'create');
 $routing->post('/trails/new', $trailController, 'create');
+$routing->get('/trails/{id}/edit', $trailController, 'edit');
+$routing->post('/trails/{id}/edit', $trailController, 'edit');
 $routing->get('/trails/{id}/cruxes/new', $cruxController, 'create');
 $routing->post('/trails/{id}/cruxes/new', $cruxController, 'create');
 $routing->get('/trails/{id}/cruxes/{cruxId}/edit', $cruxController, 'edit');

@@ -1,9 +1,16 @@
+<?php
+$isEdit = isset($trail) && $trail !== null;
+$action = $isEdit ? '/trails/' . (int) $trail->getId() . '/edit' : '/trails/new';
+$cancelHref = $isEdit ? '/trails/' . (int) $trail->getId() : '/trails';
+$currentImage = $isEdit ? (string) ($trail->getImagePath() ?? '') : '';
+?>
 <main class="page form-layout">
         <section class="page-intro">
             <p class="eyebrow">Panel administracyjny</p>
-            <h1>Dodaj szlak</h1>
+            <h1><?= $isEdit ? 'Edytuj szlak' : 'Dodaj szlak' ?></h1>
             <p>
-                Formularz nowego szlaku. Dostępny tylko dla administratora
+                <?= $isEdit ? 'Formularz edycji szlaku.' : 'Formularz nowego szlaku.' ?>
+                Dostępny tylko dla administratora
                 <?php if (!empty($currentUserName)): ?>
                     (<?= htmlspecialchars((string) $currentUserName, ENT_QUOTES, 'UTF-8') ?>)
                 <?php endif; ?>.
@@ -21,7 +28,7 @@
                 </div>
             <?php endif; ?>
 
-            <form class="trail-form" method="post" action="/trails/new" enctype="multipart/form-data" data-validate="trail" novalidate>
+            <form class="trail-form" method="post" action="<?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?>" enctype="multipart/form-data" data-validate="trail" novalidate>
                 <input
                     type="hidden"
                     name="csrfToken"
@@ -143,10 +150,19 @@
                         <label for="photo">Zdjęcie główne</label>
                         <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
                     </p>
+                    <?php if ($currentImage !== ''): ?>
+                        <div class="field field-wide media-preview">
+                            <img
+                                src="<?= htmlspecialchars($currentImage, ENT_QUOTES, 'UTF-8') ?>"
+                                alt="<?= htmlspecialchars((string) ($trail->getImageAlt() ?? $trail->getName()), ENT_QUOTES, 'UTF-8') ?>"
+                            >
+                            <p class="meta">Zostaw pole puste, aby zachować obecne zdjęcie.</p>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <p class="form-actions">
-                    <button type="submit">Zapisz szlak</button>
-                    <a href="/trails">Anuluj</a>
+                    <button type="submit"><?= $isEdit ? 'Zapisz zmiany' : 'Zapisz szlak' ?></button>
+                    <a href="<?= htmlspecialchars($cancelHref, ENT_QUOTES, 'UTF-8') ?>">Anuluj</a>
                 </p>
             </form>
         </section>

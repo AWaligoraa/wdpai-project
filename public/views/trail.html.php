@@ -128,7 +128,10 @@ $region = $trail->getRegion() ?? 'Tatry';
         <?php if (!empty($isAdmin)): ?>
             <section class="card">
                 <h2>Administracja</h2>
-                <p>Usunięcie szlaku kasuje też jego cruxy oraz wgrane zdjęcia i filmy.</p>
+                <p>Możesz poprawić dane szlaku albo usunąć go razem z cruxami oraz wgranymi zdjęciami i filmami.</p>
+                <p class="form-actions">
+                    <a class="button" href="/trails/<?= (int) $trail->getId() ?>/edit">Edytuj szlak</a>
+                </p>
                 <form method="post" action="/trails/<?= (int) $trail->getId() ?>/delete">
                     <input
                         type="hidden"
