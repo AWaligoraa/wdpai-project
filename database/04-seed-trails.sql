@@ -59,11 +59,3 @@ INSERT INTO cruxes (trail_id, name, description, sort_order, image_path) VALUES
     (1, 'Komin na Kozią Przełęcz', 'Stromy komin z łańcuchami i miejscami z drabinką. Trzeba iść pojedynczo, trzymać się ubezpieczeń i nie wyprzedzać na ślepo. Przy mokrej skale albo kolejce lepiej odczekać lub zawrócić, bo upadek z tego miejsca jest bardzo niebezpieczny.', 1, '/images/crux-komin-lancuchy.jpg'),
     (1, 'Grań za Kozimi Czubami', 'Wąski, eksponowany odcinek grani za Kozimi Czubami. Ścieżka prowadzi blisko przepaści, a chwytów jest mało. Idź powoli, patrz pod nogi i nie zatrzymuj się na zdjęcia w najwęższym miejscu. Przy silnym wietrze ten fragment lepiej odpuścić.', 2, '/images/crux-gran-kozie-czuby.jpg'),
     (1, 'Żleb Kulczyńskiego', 'Stromy żleb z ekspozycją i ubezpieczeniami. Zejście albo wejście wymaga pewnego stawiania stóp, bo piarg i mokra skała szybko odbierają przyczepność. Korzystaj z łańcuchów i nie schodź żlebem w pośpiechu, zwłaszcza gdy poniżej są inni turyści.', 3, '/images/crux-zleb-kulczynskiego.jpg');
-
-INSERT INTO crux_media (crux_id, kind, path, alt, sort_order) VALUES
-    (1, 'main_image', '/images/crux-komin-lancuchy.jpg', 'Komin z łańcuchami na Orlej Perci. Fot. Tomasz O., domena publiczna', 1),
-    (1, 'gallery_image', '/images/crux-komin-drabinka.jpg', 'Drabinka nad Kozią Przełęczą. Fot. Mychaus, CC BY-SA 2.5', 1),
-    (2, 'main_image', '/images/crux-gran-kozie-czuby.jpg', 'Kozie Czuby z Koziego Wierchu. Fot. Tomasz O., domena publiczna', 1),
-    (2, 'gallery_image', '/images/crux-gran-orla-perc.jpg', 'Początek Orlej Perci przy Zawracie. Fot. SkyMaja, CC BY-SA 4.0', 1),
-    (3, 'main_image', '/images/crux-zleb-kulczynskiego.jpg', 'Rysa Zaruskiego przy Żlebie Kulczyńskiego. Fot. Jerzy Opioła, CC BY-SA 4.0', 1),
-    (3, 'gallery_image', '/images/crux-zleb-kozia-dolinka.jpg', 'Kozia Dolinka z Kościelca. Fot. Krzysztof Dudzik-Górnicki, CC BY 3.0', 1);

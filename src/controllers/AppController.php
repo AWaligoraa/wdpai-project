@@ -64,7 +64,16 @@ abstract class AppController
         $this->preventCachedResponse();
 
         if (empty($_SESSION['user_id'])) {
-            $this->redirect('/login');
+            http_response_code(401);
+            $this->render('not-found', [
+                'pageTitle' => 'Wymagane logowanie',
+                'eyebrow' => 'Konto',
+                'heading' => '401',
+                'message' => 'Ta strona wymaga zalogowania.',
+                'actionHref' => '/login',
+                'actionLabel' => 'Przejdź do logowania',
+            ]);
+            exit;
         }
     }
 

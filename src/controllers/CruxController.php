@@ -211,13 +211,7 @@ final class CruxController extends AppController
 
     private function findOwnedCrux(int $trailId, int $cruxId): ?Crux
     {
-        $crux = $this->cruxRepository->find($cruxId);
-
-        if ($crux === null || $crux->getTrailId() !== $trailId) {
-            return null;
-        }
-
-        return $crux;
+        return $this->cruxRepository->findOnTrail($trailId, $cruxId);
     }
 
     /**

@@ -50,6 +50,25 @@ final class CruxRepository
         return $row === false ? null : $this->mapRowToCrux($row);
     }
 
+    public function findOnTrail(int $trailId, int $cruxId): ?Crux
+    {
+        $statement = $this->database->prepare(
+            'SELECT c.id, c.trail_id, c.name, c.description, c.sort_order,
+                    c.image_path, c.video_path, c.created_at, c.updated_at
+             FROM cruxes c
+             INNER JOIN trails t ON t.id = c.trail_id
+             WHERE c.id = :crux_id AND t.id = :trail_id'
+        );
+        $statement->execute([
+            'crux_id' => $cruxId,
+            'trail_id' => $trailId,
+        ]);
+
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : $this->mapRowToCrux($row);
+    }
+
     /** @return list<Crux> */
     public function findByTrailId(int $trailId): array
     {

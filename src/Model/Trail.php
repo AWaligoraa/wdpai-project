@@ -29,6 +29,7 @@ final class Trail
         private ?string $imageAlt = null,
         private ?DateTimeImmutable $createdAt = null,
         private ?DateTimeImmutable $updatedAt = null,
+        private int $cruxCount = 0,
     ) {
     }
 
@@ -130,5 +131,10 @@ final class Trail
     public function getUpdatedAt(): ?DateTimeImmutable
     {
         return $this->updatedAt;
+    }
+
+    public function getCruxCount(): int
+    {
+        return $this->cruxCount;
     }
 }

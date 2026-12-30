@@ -13,9 +13,12 @@ use RuntimeException;
 
 final class TrailRepository
 {
-    private const SELECT_COLUMNS = 'id, name, region, description, length_km, elevation_m,
-        duration_hours, exposure, technical, fitness, has_hut, image_path, image_alt,
-        created_at, updated_at';
+    private const SELECT_COLUMNS = 't.id, t.name, t.region, t.description, t.length_km, t.elevation_m,
+        t.duration_hours, t.exposure, t.technical, t.fitness, t.has_hut, t.image_path, t.image_alt,
+        t.created_at, t.updated_at, COUNT(c.id) AS crux_count';
+
+    private const FROM_WITH_CRUX_COUNT = 'FROM trails t
+             LEFT JOIN cruxes c ON c.trail_id = t.id';
 
     public function __construct(private PDO $database)
     {
@@ -26,8 +29,9 @@ final class TrailRepository
     {
         $statement = $this->database->prepare(
             'SELECT ' . self::SELECT_COLUMNS . '
-             FROM trails
-             ORDER BY id ASC
+             ' . self::FROM_WITH_CRUX_COUNT . '
+             GROUP BY t.id
+             ORDER BY t.id ASC
              LIMIT :limit'
         );
         $statement->bindValue('limit', $limit, PDO::PARAM_INT);
@@ -46,8 +50,9 @@ final class TrailRepository
     {
         $statement = $this->database->query(
             'SELECT ' . self::SELECT_COLUMNS . '
-             FROM trails
-             ORDER BY created_at DESC'
+             ' . self::FROM_WITH_CRUX_COUNT . '
+             GROUP BY t.id
+             ORDER BY t.created_at DESC'
         );
 
         $trails = [];
@@ -62,8 +67,9 @@ final class TrailRepository
     {
         $statement = $this->database->prepare(
             'SELECT ' . self::SELECT_COLUMNS . '
-             FROM trails
-             WHERE id = :id'
+             ' . self::FROM_WITH_CRUX_COUNT . '
+             WHERE t.id = :id
+             GROUP BY t.id'
         );
         $statement->bindValue('id', $id, PDO::PARAM_INT);
         $statement->execute();
@@ -86,9 +92,11 @@ final class TrailRepository
     public function findRow(int $id): ?TrailRow
     {
         $statement = $this->database->prepare(
-            'SELECT ' . self::SELECT_COLUMNS . '
-             FROM trails
-             WHERE id = :id'
+            'SELECT t.id, t.name, t.region, t.description, t.length_km, t.elevation_m,
+                    t.duration_hours, t.exposure, t.technical, t.fitness, t.has_hut,
+                    t.image_path, t.image_alt, t.created_at, t.updated_at
+             FROM trails t
+             WHERE t.id = :id'
         );
         $statement->bindValue('id', $id, PDO::PARAM_INT);
         $statement->execute();
@@ -120,61 +128,61 @@ final class TrailRepository
         $params = [];
 
         if (!empty($filters['exposure'])) {
-            $where[] = 'exposure = :exposure';
+            $where[] = 't.exposure = :exposure';
             $params['exposure'] = $filters['exposure'];
         }
 
         if (isset($filters['technical_min']) && $filters['technical_min'] !== null) {
-            $where[] = 'technical >= :technical_min';
+            $where[] = 't.technical >= :technical_min';
             $params['technical_min'] = $filters['technical_min'];
         }
 
         if (isset($filters['technical_max']) && $filters['technical_max'] !== null) {
-            $where[] = 'technical <= :technical_max';
+            $where[] = 't.technical <= :technical_max';
             $params['technical_max'] = $filters['technical_max'];
         }
 
         if (isset($filters['fitness_min']) && $filters['fitness_min'] !== null) {
-            $where[] = 'fitness >= :fitness_min';
+            $where[] = 't.fitness >= :fitness_min';
             $params['fitness_min'] = $filters['fitness_min'];
         }
 
         if (isset($filters['fitness_max']) && $filters['fitness_max'] !== null) {
-            $where[] = 'fitness <= :fitness_max';
+            $where[] = 't.fitness <= :fitness_max';
             $params['fitness_max'] = $filters['fitness_max'];
         }
 
         if (isset($filters['km_min']) && $filters['km_min'] !== null) {
-            $where[] = 'length_km >= :km_min';
+            $where[] = 't.length_km >= :km_min';
             $params['km_min'] = $filters['km_min'];
         }
 
         if (isset($filters['km_max']) && $filters['km_max'] !== null) {
-            $where[] = 'length_km <= :km_max';
+            $where[] = 't.length_km <= :km_max';
             $params['km_max'] = $filters['km_max'];
         }
 
         if (isset($filters['elevation_min']) && $filters['elevation_min'] !== null) {
-            $where[] = 'elevation_m >= :elevation_min';
+            $where[] = 't.elevation_m >= :elevation_min';
             $params['elevation_min'] = $filters['elevation_min'];
         }
 
         if (isset($filters['elevation_max']) && $filters['elevation_max'] !== null) {
-            $where[] = 'elevation_m <= :elevation_max';
+            $where[] = 't.elevation_m <= :elevation_max';
             $params['elevation_max'] = $filters['elevation_max'];
         }
 
         if (!empty($filters['huts'])) {
-            $where[] = 'has_hut = TRUE';
+            $where[] = 't.has_hut = TRUE';
         }
 
-        $sql = 'SELECT ' . self::SELECT_COLUMNS . ' FROM trails';
+        $sql = 'SELECT ' . self::SELECT_COLUMNS . ' ' . self::FROM_WITH_CRUX_COUNT;
 
         if ($where !== []) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
-        $sql .= ' ORDER BY created_at DESC';
+        $sql .= ' GROUP BY t.id ORDER BY t.created_at DESC';
 
         $statement = $this->database->prepare($sql);
         $statement->execute($params);
@@ -285,6 +293,7 @@ final class TrailRepository
             $row['image_alt'] === null ? null : (string) $row['image_alt'],
             new DateTimeImmutable((string) $row['created_at']),
             new DateTimeImmutable((string) $row['updated_at']),
+            (int) ($row['crux_count'] ?? 0),
         );
     }
 
