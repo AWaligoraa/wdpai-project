@@ -83,13 +83,25 @@ CREATE TABLE IF NOT EXISTS crux_media (
     path VARCHAR(255) NOT NULL,
     alt VARCHAR(255) NULL,
     sort_order INTEGER NOT NULL DEFAULT 1,
+    start_seconds INTEGER NULL,
+    end_seconds INTEGER NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT crux_media_crux_id_fkey
         FOREIGN KEY (crux_id) REFERENCES cruxes (id) ON DELETE CASCADE,
     CONSTRAINT crux_media_kind_check
         CHECK (kind IN ('main_image', 'gallery_image', 'video')),
     CONSTRAINT crux_media_sort_order_check
-        CHECK (sort_order >= 1)
+        CHECK (sort_order >= 1),
+    CONSTRAINT crux_media_start_seconds_check
+        CHECK (start_seconds IS NULL OR start_seconds >= 0),
+    CONSTRAINT crux_media_end_seconds_check
+        CHECK (end_seconds IS NULL OR end_seconds >= 0),
+    CONSTRAINT crux_media_video_range_check
+        CHECK (
+            start_seconds IS NULL
+            OR end_seconds IS NULL
+            OR end_seconds > start_seconds
+        )
 );
 
 CREATE INDEX IF NOT EXISTS crux_media_crux_id_idx ON crux_media (crux_id);
@@ -98,6 +110,10 @@ CREATE INDEX IF NOT EXISTS crux_media_crux_id_kind_idx ON crux_media (crux_id, k
 CREATE UNIQUE INDEX IF NOT EXISTS crux_media_one_main_image_idx
     ON crux_media (crux_id)
     WHERE kind = 'main_image';
+
+CREATE UNIQUE INDEX IF NOT EXISTS crux_media_one_video_idx
+    ON crux_media (crux_id)
+    WHERE kind = 'video';
 
 -- >>> database/05-users-email-lower-unique.sql
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_unique;
@@ -818,3 +834,30 @@ WHERE NOT EXISTS (
     WHERE m.crux_id = c.id
       AND m.path = v.path
 );
+
+-- >>> database/14-crux-youtube-video.sql
+ALTER TABLE crux_media
+    ADD COLUMN IF NOT EXISTS start_seconds INTEGER NULL,
+    ADD COLUMN IF NOT EXISTS end_seconds INTEGER NULL;
+
+ALTER TABLE crux_media
+    DROP CONSTRAINT IF EXISTS crux_media_start_seconds_check,
+    DROP CONSTRAINT IF EXISTS crux_media_end_seconds_check,
+    DROP CONSTRAINT IF EXISTS crux_media_video_range_check;
+
+ALTER TABLE crux_media
+    ADD CONSTRAINT crux_media_start_seconds_check
+        CHECK (start_seconds IS NULL OR start_seconds >= 0),
+    ADD CONSTRAINT crux_media_end_seconds_check
+        CHECK (end_seconds IS NULL OR end_seconds >= 0),
+    ADD CONSTRAINT crux_media_video_range_check
+        CHECK (
+            start_seconds IS NULL
+            OR end_seconds IS NULL
+            OR end_seconds > start_seconds
+        );
+
+CREATE UNIQUE INDEX IF NOT EXISTS crux_media_one_video_idx
+    ON crux_media (crux_id)
+    WHERE kind = 'video';
+

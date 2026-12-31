@@ -9,7 +9,6 @@ use RuntimeException;
 final class UploadService
 {
     private const IMAGE_MAX_BYTES = 5_242_880;
-    private const VIDEO_MAX_BYTES = 52_428_800;
     private const GPX_MAX_BYTES = 2_097_152;
 
     /** @var array<string, string> */
@@ -19,26 +18,12 @@ final class UploadService
         'image/webp' => 'webp',
     ];
 
-    /** @var array<string, string> */
-    private const VIDEO_TYPES = [
-        'video/mp4' => 'mp4',
-        'video/webm' => 'webm',
-    ];
-
     /**
      * @param array<string, mixed> $file
      */
     public function storeImage(array $file, string $directory): string
     {
         return $this->store($file, $directory, self::IMAGE_TYPES, self::IMAGE_MAX_BYTES);
-    }
-
-    /**
-     * @param array<string, mixed> $file
-     */
-    public function storeVideo(array $file, string $directory): string
-    {
-        return $this->store($file, $directory, self::VIDEO_TYPES, self::VIDEO_MAX_BYTES);
     }
 
     /**
