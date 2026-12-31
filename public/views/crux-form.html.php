@@ -11,7 +11,7 @@ $action = $isEdit
             <p>
                 Szlak:
                 <?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?>.
-                Możesz dodać zdjęcie główne, zdjęcia z przejścia i filmy.
+                Możesz dodać zdjęcie główne, zdjęcia z przejścia i link do filmu na YouTube.
             </p>
         </section>
 
@@ -96,22 +96,43 @@ $action = $isEdit
                         </div>
                     <?php endif; ?>
                     <p class="field field-wide">
-                        <label for="videos">Filmy z przejścia</label>
-                        <input id="videos" name="videos[]" type="file" accept="video/mp4,video/webm" multiple>
+                        <label for="youtubeUrl">Link do filmu na YouTube</label>
+                        <input
+                            id="youtubeUrl"
+                            name="youtubeUrl"
+                            type="url"
+                            maxlength="255"
+                            placeholder="https://www.youtube.com/watch?v=..."
+                            value="<?= htmlspecialchars((string) ($form['youtubeUrl'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
                     </p>
-                    <?php if (($videos ?? []) !== []): ?>
-                        <div class="field field-wide media-grid">
-                            <?php foreach ($videos as $item): ?>
-                                <figure class="media-preview">
-                                    <video controls src="<?= htmlspecialchars($item->getPath(), ENT_QUOTES, 'UTF-8') ?>"></video>
-                                    <label>
-                                        <input type="checkbox" name="deleteMedia[]" value="<?= (int) $item->getId() ?>">
-                                        Usuń
-                                    </label>
-                                </figure>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
+                    <p class="field">
+                        <label for="videoStart">Od</label>
+                        <input
+                            id="videoStart"
+                            name="videoStart"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="8"
+                            placeholder="np. 1:23"
+                            value="<?= htmlspecialchars((string) ($form['videoStart'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
+                    </p>
+                    <p class="field">
+                        <label for="videoEnd">Do</label>
+                        <input
+                            id="videoEnd"
+                            name="videoEnd"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="8"
+                            placeholder="np. 2:10"
+                            value="<?= htmlspecialchars((string) ($form['videoEnd'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                        >
+                    </p>
+                    <p class="field field-wide meta">
+                        Czas podaj w sekundach albo jako minuty:sekundy. Puste pole „Od” zaczyna film od początku, a puste „Do” odtwarza go do końca. Wyczyszczenie linku usuwa film.
+                    </p>
                 </div>
                 <p class="form-actions">
                     <button type="submit"><?= $isEdit ? 'Zapisz zmiany' : 'Zapisz crux' ?></button>

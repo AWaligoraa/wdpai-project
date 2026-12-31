@@ -6,10 +6,12 @@ namespace App\Controller;
 
 use App\Model\Crux;
 use App\Model\CruxMedia;
+use App\Model\Trail;
 use App\Repository\CruxMediaRepository;
 use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
 use App\Service\UploadService;
+use App\Service\YoutubeVideo;
 use RuntimeException;
 use Throwable;
 
@@ -20,6 +22,7 @@ final class CruxController extends AppController
         private CruxMediaRepository $mediaRepository,
         private TrailRepository $trailRepository,
         private UploadService $uploads,
+        private YoutubeVideo $youtubeVideo,
     ) {
     }
 
@@ -46,7 +49,7 @@ final class CruxController extends AppController
             'crux' => $crux,
             'mainImage' => $this->firstOfKind($media, CruxMedia::KIND_MAIN_IMAGE),
             'gallery' => $this->ofKind($media, CruxMedia::KIND_GALLERY_IMAGE),
-            'videos' => $this->ofKind($media, CruxMedia::KIND_VIDEO),
+            'video' => $this->videoViewData($this->firstOfKind($media, CruxMedia::KIND_VIDEO)),
         ]);
     }
 
@@ -65,15 +68,11 @@ final class CruxController extends AppController
                 'pageTitle' => 'Dodaj crux',
                 'trail' => $trail,
                 'crux' => null,
-                'form' => [
-                    'name' => '',
-                    'description' => '',
-                    'sortOrder' => $this->cruxRepository->nextSortOrder($id),
-                ],
+                'form' => $this->emptyForm($this->cruxRepository->nextSortOrder($id)),
                 'errors' => [],
                 'mainImage' => null,
                 'gallery' => [],
-                'videos' => [],
+                'video' => null,
             ]);
             return;
         }
@@ -98,6 +97,7 @@ final class CruxController extends AppController
         try {
             $this->cruxRepository->save($crux);
             $this->storeUploadedMedia($crux, $form['name']);
+            $this->storeYoutubeVideo($crux, $form);
             $this->syncLegacyPaths($crux);
         } catch (Throwable $exception) {
             if ($crux->getId() !== null) {
@@ -127,19 +127,16 @@ final class CruxController extends AppController
 
         if (!$this->isPost()) {
             $media = $this->mediaRepository->findByCruxId($cruxId);
+            $video = $this->firstOfKind($media, CruxMedia::KIND_VIDEO);
             $this->render('crux-form', [
                 'pageTitle' => 'Edytuj crux',
                 'trail' => $trail,
                 'crux' => $crux,
-                'form' => [
-                    'name' => $crux->getName(),
-                    'description' => (string) $crux->getDescription(),
-                    'sortOrder' => $crux->getSortOrder(),
-                ],
+                'form' => $this->formFromCrux($crux, $video),
                 'errors' => [],
                 'mainImage' => $this->firstOfKind($media, CruxMedia::KIND_MAIN_IMAGE),
                 'gallery' => $this->ofKind($media, CruxMedia::KIND_GALLERY_IMAGE),
-                'videos' => $this->ofKind($media, CruxMedia::KIND_VIDEO),
+                'video' => $video,
             ]);
             return;
         }
@@ -169,6 +166,7 @@ final class CruxController extends AppController
             $this->deleteSelectedMedia($cruxId);
             $this->cruxRepository->update($updated);
             $this->storeUploadedMedia($updated, $form['name']);
+            $this->storeYoutubeVideo($updated, $form);
             $this->syncLegacyPaths($updated);
         } catch (Throwable $exception) {
             $message = $exception instanceof RuntimeException
@@ -215,8 +213,43 @@ final class CruxController extends AppController
     }
 
     /**
+     * @return array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
+     */
+    private function emptyForm(int $sortOrder): array
+    {
+        return [
+            'name' => '',
+            'description' => '',
+            'sortOrder' => $sortOrder,
+            'youtubeUrl' => '',
+            'videoStart' => '',
+            'videoEnd' => '',
+        ];
+    }
+
+    /**
+     * @return array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
+     */
+    private function formFromCrux(Crux $crux, ?CruxMedia $video): array
+    {
+        $videoId = $video !== null ? $this->youtubeVideo->parseId($video->getPath()) : null;
+        if ($videoId === null && $video !== null && preg_match('/^[A-Za-z0-9_-]{11}$/', $video->getPath()) === 1) {
+            $videoId = $video->getPath();
+        }
+
+        return [
+            'name' => $crux->getName(),
+            'description' => (string) $crux->getDescription(),
+            'sortOrder' => $crux->getSortOrder(),
+            'youtubeUrl' => $videoId !== null ? $this->youtubeVideo->watchUrl($videoId) : '',
+            'videoStart' => $this->youtubeVideo->formatTimestamp($video?->getStartSeconds()),
+            'videoEnd' => $this->youtubeVideo->formatTimestamp($video?->getEndSeconds()),
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $input
-     * @return array{name: string, description: string, sortOrder: int}
+     * @return array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
      */
     private function readCruxForm(array $input): array
     {
@@ -224,11 +257,14 @@ final class CruxController extends AppController
             'name' => trim((string) ($input['name'] ?? '')),
             'description' => trim((string) ($input['description'] ?? '')),
             'sortOrder' => (int) ($input['sortOrder'] ?? 1),
+            'youtubeUrl' => trim((string) ($input['youtubeUrl'] ?? '')),
+            'videoStart' => trim((string) ($input['videoStart'] ?? '')),
+            'videoEnd' => trim((string) ($input['videoEnd'] ?? '')),
         ];
     }
 
     /**
-     * @param array{name: string, description: string, sortOrder: int} $form
+     * @param array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
      * @return list<string>
      */
     private function validateCruxForm(array $form): array
@@ -241,6 +277,32 @@ final class CruxController extends AppController
 
         if ($form['sortOrder'] < 1) {
             $errors[] = 'Kolejność cruxu musi być liczbą większą od zera.';
+        }
+
+        if ($form['youtubeUrl'] === '') {
+            if ($form['videoStart'] !== '' || $form['videoEnd'] !== '') {
+                $errors[] = 'Podaj link do filmu na YouTube, jeśli ustawiasz czas od albo do.';
+            }
+
+            return $errors;
+        }
+
+        if ($this->youtubeVideo->parseId($form['youtubeUrl']) === null) {
+            $errors[] = 'Podaj poprawny link do filmu na YouTube.';
+        }
+
+        if (!$this->youtubeVideo->isValidTimestamp($form['videoStart'])) {
+            $errors[] = 'Czas „od” podaj w sekundach albo jako minuty:sekundy, np. 1:23.';
+        }
+
+        if (!$this->youtubeVideo->isValidTimestamp($form['videoEnd'])) {
+            $errors[] = 'Czas „do” podaj w sekundach albo jako minuty:sekundy, np. 2:10.';
+        }
+
+        $start = $this->youtubeVideo->parseTimestamp($form['videoStart']);
+        $end = $this->youtubeVideo->parseTimestamp($form['videoEnd']);
+        if ($start !== null && $end !== null && $end <= $start) {
+            $errors[] = 'Czas „do” musi być późniejszy niż czas „od”.';
         }
 
         return $errors;
@@ -257,11 +319,11 @@ final class CruxController extends AppController
     }
 
     /**
-     * @param array{name: string, description: string, sortOrder: int} $form
+     * @param array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
      * @param list<string> $errors
      */
     private function renderCruxForm(
-        \App\Model\Trail $trail,
+        Trail $trail,
         ?Crux $crux,
         array $form,
         array $errors,
@@ -278,7 +340,7 @@ final class CruxController extends AppController
             'errors' => $errors,
             'mainImage' => $this->firstOfKind($media, CruxMedia::KIND_MAIN_IMAGE),
             'gallery' => $this->ofKind($media, CruxMedia::KIND_GALLERY_IMAGE),
-            'videos' => $this->ofKind($media, CruxMedia::KIND_VIDEO),
+            'video' => $this->firstOfKind($media, CruxMedia::KIND_VIDEO),
         ]);
     }
 
@@ -320,23 +382,46 @@ final class CruxController extends AppController
                 $this->mediaRepository->nextSortOrder($cruxId, CruxMedia::KIND_GALLERY_IMAGE),
             ));
         }
+    }
 
-        $videoFiles = $this->uploads->normalizeFiles($_FILES['videos'] ?? []);
-        foreach ($videoFiles as $file) {
-            if ($this->uploads->isEmpty($file)) {
-                continue;
+    /**
+     * @param array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
+     */
+    private function storeYoutubeVideo(Crux $crux, array $form): void
+    {
+        $cruxId = (int) $crux->getId();
+        $existing = $this->mediaRepository->findVideo($cruxId);
+
+        if ($form['youtubeUrl'] === '') {
+            if ($existing !== null) {
+                $this->uploads->deletePublicFile($existing->getPath());
+                $this->mediaRepository->deleteVideo($cruxId);
             }
 
-            $path = $this->uploads->storeVideo($file, 'cruxes');
-            $this->mediaRepository->save(new CruxMedia(
-                null,
-                $cruxId,
-                CruxMedia::KIND_VIDEO,
-                $path,
-                $alt,
-                $this->mediaRepository->nextSortOrder($cruxId, CruxMedia::KIND_VIDEO),
-            ));
+            return;
         }
+
+        $videoId = $this->youtubeVideo->parseId($form['youtubeUrl']);
+        if ($videoId === null) {
+            throw new RuntimeException('Podaj poprawny link do filmu na YouTube.');
+        }
+
+        if ($existing !== null) {
+            $this->uploads->deletePublicFile($existing->getPath());
+            $this->mediaRepository->deleteVideo($cruxId);
+        }
+
+        $this->mediaRepository->save(new CruxMedia(
+            null,
+            $cruxId,
+            CruxMedia::KIND_VIDEO,
+            $videoId,
+            $crux->getName(),
+            1,
+            null,
+            $this->youtubeVideo->parseTimestamp($form['videoStart']),
+            $this->youtubeVideo->parseTimestamp($form['videoEnd']),
+        ));
     }
 
     private function deleteSelectedMedia(int $cruxId): void
@@ -367,6 +452,7 @@ final class CruxController extends AppController
         $media = $this->mediaRepository->findByCruxId($cruxId);
         $mainImage = $this->firstOfKind($media, CruxMedia::KIND_MAIN_IMAGE);
         $video = $this->firstOfKind($media, CruxMedia::KIND_VIDEO);
+        $videoId = $video !== null ? $this->storedVideoId($video) : null;
 
         $updated = new Crux(
             $cruxId,
@@ -375,11 +461,49 @@ final class CruxController extends AppController
             $crux->getDescription(),
             $crux->getSortOrder(),
             $mainImage?->getPath(),
-            $video?->getPath(),
+            $videoId !== null ? $this->youtubeVideo->watchUrl($videoId, $video?->getStartSeconds()) : null,
             $crux->getCreatedAt(),
             $crux->getUpdatedAt(),
         );
         $this->cruxRepository->update($updated);
+    }
+
+    /**
+     * @return array{embedUrl: string, watchUrl: string, startLabel: string, endLabel: string}|null
+     */
+    private function videoViewData(?CruxMedia $video): ?array
+    {
+        if ($video === null) {
+            return null;
+        }
+
+        $videoId = $this->storedVideoId($video);
+        if ($videoId === null) {
+            return null;
+        }
+
+        return [
+            'embedUrl' => $this->youtubeVideo->embedUrl(
+                $videoId,
+                $video->getStartSeconds(),
+                $video->getEndSeconds(),
+            ),
+            'watchUrl' => $this->youtubeVideo->watchUrl($videoId, $video->getStartSeconds()),
+            'startLabel' => $this->youtubeVideo->formatTimestamp($video->getStartSeconds()),
+            'endLabel' => $this->youtubeVideo->formatTimestamp($video->getEndSeconds()),
+        ];
+    }
+
+    private function storedVideoId(CruxMedia $video): ?string
+    {
+        $parsed = $this->youtubeVideo->parseId($video->getPath());
+        if ($parsed !== null) {
+            return $parsed;
+        }
+
+        return preg_match('/^[A-Za-z0-9_-]{11}$/', $video->getPath()) === 1
+            ? $video->getPath()
+            : null;
     }
 
     /**

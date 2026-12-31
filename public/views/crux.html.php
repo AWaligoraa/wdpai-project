@@ -44,7 +44,7 @@ $description = $crux->getDescription() ?? 'Brak opisu cruxu.';
                 <p class="form-actions">
                     <a class="button" href="/trails/<?= (int) $trailId ?>">Wróć do szlaku</a>
                     <?php if (!empty($isAdmin)): ?>
-                        <a href="/trails/<?= (int) $trailId ?>/cruxes/<?= (int) $crux->getId() ?>/edit">Edytuj crux</a>
+                        <a class="button" href="/trails/<?= (int) $trailId ?>/cruxes/<?= (int) $crux->getId() ?>/edit">Edytuj crux</a>
                     <?php endif; ?>
                 </p>
                 <?php if (!empty($isAdmin)): ?>
@@ -60,14 +60,32 @@ $description = $crux->getDescription() ?? 'Brak opisu cruxu.';
             </article>
             <article class="card">
                 <h2>Film z przejścia</h2>
-                <?php if (($videos ?? []) !== []): ?>
-                    <?php foreach ($videos as $video): ?>
-                        <video class="media-video" controls src="<?= htmlspecialchars($video->getPath(), ENT_QUOTES, 'UTF-8') ?>"></video>
-                    <?php endforeach; ?>
-                <?php elseif ($crux->getVideoPath()): ?>
-                    <video class="media-video" controls src="<?= htmlspecialchars((string) $crux->getVideoPath(), ENT_QUOTES, 'UTF-8') ?>"></video>
+                <?php if (is_array($video ?? null)): ?>
+                    <iframe
+                        class="media-video"
+                        src="<?= htmlspecialchars((string) $video['embedUrl'], ENT_QUOTES, 'UTF-8') ?>"
+                        title="Film z przejścia: <?= htmlspecialchars($crux->getName(), ENT_QUOTES, 'UTF-8') ?>"
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                    ></iframe>
+                    <?php if ($video['startLabel'] !== '' || $video['endLabel'] !== ''): ?>
+                        <p class="meta">
+                            Fragment
+                            <?php if ($video['startLabel'] !== ''): ?>
+                                od <?= htmlspecialchars((string) $video['startLabel'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php endif; ?>
+                            <?php if ($video['endLabel'] !== ''): ?>
+                                do <?= htmlspecialchars((string) $video['endLabel'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php endif; ?>
+                        </p>
+                    <?php endif; ?>
+                    <p class="meta">
+                        <a href="<?= htmlspecialchars((string) $video['watchUrl'], ENT_QUOTES, 'UTF-8') ?>" rel="noopener noreferrer" target="_blank">Otwórz film na YouTube</a>
+                    </p>
                 <?php else: ?>
-                    <p class="meta">Brak filmów z przejścia.</p>
+                    <p class="meta">Brak filmu z przejścia.</p>
                 <?php endif; ?>
                 <p class="warning-box">
                     Na tym odcinku trzymaj się ubezpieczeń i nie wyprzedzaj

@@ -17,6 +17,7 @@ use App\Service\GpxParser;
 use App\Service\MailService;
 use App\Service\MapaTurystycznaWaypointNamer;
 use App\Service\UploadService;
+use App\Service\YoutubeVideo;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -45,6 +46,7 @@ $cruxMediaRepository = new CruxMediaRepository($database);
 $userRepository = new UserRepository($database);
 $mailService = new MailService();
 $uploadService = new UploadService();
+$youtubeVideo = new YoutubeVideo();
 $gpxParser = new GpxParser();
 $waypointNamer = new MapaTurystycznaWaypointNamer();
 
@@ -75,6 +77,7 @@ $cruxController = new CruxController(
     $cruxMediaRepository,
     $trailRepository,
     $uploadService,
+    $youtubeVideo,
 );
 $securityController = new SecurityController($userRepository, $mailService);
 

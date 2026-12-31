@@ -25,7 +25,11 @@
                 : (systemPrefersDark ? 'dark' : 'light');
         })();
     </script>
-    <link rel="stylesheet" href="/css/style.css">
+    <?php
+    $stylePath = dirname(__DIR__) . '/css/style.css';
+    $styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
+    ?>
+    <link rel="stylesheet" href="/css/style.css?v=<?= htmlspecialchars($styleVersion, ENT_QUOTES, 'UTF-8') ?>">
     <?php if (!empty($includeMap)): ?>
         <link rel="stylesheet" href="/js/leaflet/leaflet.css">
     <?php endif; ?>

@@ -18,7 +18,7 @@ Główne funkcje:
 - rejestracja, logowanie i wylogowanie,
 - role `USER` i `ADMIN`,
 - panel administratora: dodawanie szlaku, dodawanie, edycja i usuwanie cruxu, usuwanie szlaku,
-- upload zdjęć i filmów,
+- upload zdjęć oraz film z YouTube z zakresem od–do,
 - e-mail powitalny po rejestracji,
 - jasny i ciemny motyw.
 
@@ -143,6 +143,8 @@ erDiagram
         varchar path
         varchar alt
         integer sort_order
+        integer start_seconds
+        integer end_seconds
         timestamptz created_at
     }
 
@@ -194,6 +196,7 @@ Get-Content database/10-trails-gpx.sql | docker compose exec -T db psql -U docke
 Get-Content database/11-seed-trail-gpx.sql | docker compose exec -T db psql -U docker -d db
 Get-Content database/12-seed-more-trails.sql | docker compose exec -T db psql -U docker -d db
 Get-Content database/13-seed-szpiglas-and-cruxes.sql | docker compose exec -T db psql -U docker -d db
+Get-Content database/14-crux-youtube-video.sql | docker compose exec -T db psql -U docker -d db
 ```
 
 Plik GPX można przygotować na [mapa-turystyczna.pl](https://mapa-turystyczna.pl/). Każda trasa w Grani jest pętlą albo przejściem w dwie strony, więc start jest też metą.

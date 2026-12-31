@@ -20,6 +20,8 @@ final class CruxMedia
         private ?string $alt = null,
         private int $sortOrder = 1,
         private ?DateTimeImmutable $createdAt = null,
+        private ?int $startSeconds = null,
+        private ?int $endSeconds = null,
     ) {
     }
 
@@ -61,5 +63,15 @@ final class CruxMedia
     public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getStartSeconds(): ?int
+    {
+        return $this->startSeconds;
+    }
+
+    public function getEndSeconds(): ?int
+    {
+        return $this->endSeconds;
     }
 }

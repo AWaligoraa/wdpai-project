@@ -119,10 +119,57 @@ function validateTrailForm(form) {
     return errors;
 }
 
+function parseYoutubeId(url) {
+    try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.replace(/^www\./, '');
+        let videoId = '';
+
+        if (host === 'youtu.be') {
+            videoId = parsed.pathname.replace(/^\//, '');
+        } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+            videoId = parsed.searchParams.get('v') || '';
+            const pathMatch = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/);
+            if (!videoId && pathMatch) {
+                videoId = pathMatch[1];
+            }
+        }
+
+        return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function parseTimestamp(value) {
+    if (value === '') {
+        return null;
+    }
+
+    if (/^\d+$/.test(value)) {
+        return Number(value);
+    }
+
+    const minutes = value.match(/^(\d+):([0-5]?\d)$/);
+    if (minutes) {
+        return (Number(minutes[1]) * 60) + Number(minutes[2]);
+    }
+
+    const hours = value.match(/^(\d+):([0-5]?\d):([0-5]?\d)$/);
+    if (hours) {
+        return (Number(hours[1]) * 3600) + (Number(hours[2]) * 60) + Number(hours[3]);
+    }
+
+    return false;
+}
+
 function validateCruxForm(form) {
     const errors = [];
     const name = fieldValue(form, 'name');
     const sortOrder = Number(fieldValue(form, 'sortOrder'));
+    const youtubeUrl = fieldValue(form, 'youtubeUrl');
+    const videoStart = fieldValue(form, 'videoStart');
+    const videoEnd = fieldValue(form, 'videoEnd');
 
     if (name === '' || name.length > 150) {
         errors.push('Podaj nazwę cruxu (maksymalnie 150 znaków).');
@@ -130,6 +177,33 @@ function validateCruxForm(form) {
 
     if (!Number.isInteger(sortOrder) || sortOrder < 1) {
         errors.push('Kolejność cruxu musi być liczbą większą od zera.');
+    }
+
+    if (youtubeUrl === '') {
+        if (videoStart !== '' || videoEnd !== '') {
+            errors.push('Podaj link do filmu na YouTube, jeśli ustawiasz czas od albo do.');
+        }
+
+        return errors;
+    }
+
+    if (!parseYoutubeId(youtubeUrl)) {
+        errors.push('Podaj poprawny link do filmu na YouTube.');
+    }
+
+    const start = parseTimestamp(videoStart);
+    const end = parseTimestamp(videoEnd);
+
+    if (start === false) {
+        errors.push('Czas „od” podaj w sekundach albo jako minuty:sekundy, np. 1:23.');
+    }
+
+    if (end === false) {
+        errors.push('Czas „do” podaj w sekundach albo jako minuty:sekundy, np. 2:10.');
+    }
+
+    if (typeof start === 'number' && typeof end === 'number' && end <= start) {
+        errors.push('Czas „do” musi być późniejszy niż czas „od”.');
     }
 
     return errors;

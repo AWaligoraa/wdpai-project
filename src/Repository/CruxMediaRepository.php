@@ -18,7 +18,7 @@ final class CruxMediaRepository
     public function findByCruxId(int $cruxId): array
     {
         $statement = $this->database->prepare(
-            'SELECT id, crux_id, kind, path, alt, sort_order, created_at
+            'SELECT id, crux_id, kind, path, alt, sort_order, start_seconds, end_seconds, created_at
              FROM crux_media
              WHERE crux_id = :crux_id
              ORDER BY kind ASC, sort_order ASC, id ASC'
@@ -37,7 +37,7 @@ final class CruxMediaRepository
     public function find(int $id): ?CruxMedia
     {
         $statement = $this->database->prepare(
-            'SELECT id, crux_id, kind, path, alt, sort_order, created_at
+            'SELECT id, crux_id, kind, path, alt, sort_order, start_seconds, end_seconds, created_at
              FROM crux_media
              WHERE id = :id'
         );
@@ -52,7 +52,7 @@ final class CruxMediaRepository
     public function findMainImage(int $cruxId): ?CruxMedia
     {
         $statement = $this->database->prepare(
-            'SELECT id, crux_id, kind, path, alt, sort_order, created_at
+            'SELECT id, crux_id, kind, path, alt, sort_order, start_seconds, end_seconds, created_at
              FROM crux_media
              WHERE crux_id = :crux_id AND kind = :kind
              LIMIT 1'
@@ -85,8 +85,8 @@ final class CruxMediaRepository
     public function save(CruxMedia $media): void
     {
         $statement = $this->database->prepare(
-            'INSERT INTO crux_media (crux_id, kind, path, alt, sort_order)
-             VALUES (:crux_id, :kind, :path, :alt, :sort_order)
+            'INSERT INTO crux_media (crux_id, kind, path, alt, sort_order, start_seconds, end_seconds)
+             VALUES (:crux_id, :kind, :path, :alt, :sort_order, :start_seconds, :end_seconds)
              RETURNING id'
         );
         $statement->execute([
@@ -95,6 +95,8 @@ final class CruxMediaRepository
             'path' => $media->getPath(),
             'alt' => $media->getAlt(),
             'sort_order' => $media->getSortOrder(),
+            'start_seconds' => $media->getStartSeconds(),
+            'end_seconds' => $media->getEndSeconds(),
         ]);
 
         $media->setId((int) $statement->fetchColumn());
@@ -108,7 +110,35 @@ final class CruxMediaRepository
         $statement->execute(['id' => $id]);
     }
 
+    public function findVideo(int $cruxId): ?CruxMedia
+    {
+        $statement = $this->database->prepare(
+            'SELECT id, crux_id, kind, path, alt, sort_order, start_seconds, end_seconds, created_at
+             FROM crux_media
+             WHERE crux_id = :crux_id AND kind = :kind
+             LIMIT 1'
+        );
+        $statement->execute([
+            'crux_id' => $cruxId,
+            'kind' => CruxMedia::KIND_VIDEO,
+        ]);
+
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : $this->mapRow($row);
+    }
+
     public function deleteMainImage(int $cruxId): void
+    {
+        $this->deleteByKind($cruxId, CruxMedia::KIND_MAIN_IMAGE);
+    }
+
+    public function deleteVideo(int $cruxId): void
+    {
+        $this->deleteByKind($cruxId, CruxMedia::KIND_VIDEO);
+    }
+
+    private function deleteByKind(int $cruxId, string $kind): void
     {
         $statement = $this->database->prepare(
             'DELETE FROM crux_media
@@ -116,7 +146,7 @@ final class CruxMediaRepository
         );
         $statement->execute([
             'crux_id' => $cruxId,
-            'kind' => CruxMedia::KIND_MAIN_IMAGE,
+            'kind' => $kind,
         ]);
     }
 
@@ -131,6 +161,8 @@ final class CruxMediaRepository
             $row['alt'] === null ? null : (string) $row['alt'],
             (int) $row['sort_order'],
             new DateTimeImmutable((string) $row['created_at']),
+            $row['start_seconds'] === null ? null : (int) $row['start_seconds'],
+            $row['end_seconds'] === null ? null : (int) $row['end_seconds'],
         );
     }
 }
