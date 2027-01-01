@@ -3,6 +3,7 @@ CREATE TABLE trails (
     name VARCHAR(150) NOT NULL,
     region VARCHAR(100) NULL,
     description TEXT NULL,
+    description_en TEXT NULL,
     length_km NUMERIC(6, 1) NOT NULL,
     elevation_m INTEGER NOT NULL,
     duration_hours NUMERIC(4, 1) NULL,

@@ -11,7 +11,7 @@ use PDO;
 
 final class CruxRepository
 {
-    private const SELECT_COLUMNS = 'id, trail_id, name, description, sort_order,
+    private const SELECT_COLUMNS = 'id, trail_id, name, description, description_en, sort_order,
         image_path, video_path, created_at, updated_at';
 
     public function __construct(private PDO $database)
@@ -53,7 +53,7 @@ final class CruxRepository
     public function findOnTrail(int $trailId, int $cruxId): ?Crux
     {
         $statement = $this->database->prepare(
-            'SELECT c.id, c.trail_id, c.name, c.description, c.sort_order,
+            'SELECT c.id, c.trail_id, c.name, c.description, c.description_en, c.sort_order,
                     c.image_path, c.video_path, c.created_at, c.updated_at
              FROM cruxes c
              INNER JOIN trails t ON t.id = c.trail_id
@@ -106,9 +106,9 @@ final class CruxRepository
     {
         $statement = $this->database->prepare(
             'INSERT INTO cruxes (
-                trail_id, name, description, sort_order, image_path, video_path
+                trail_id, name, description, description_en, sort_order, image_path, video_path
              ) VALUES (
-                :trail_id, :name, :description, :sort_order, :image_path, :video_path
+                :trail_id, :name, :description, :description_en, :sort_order, :image_path, :video_path
              )
              RETURNING id'
         );
@@ -116,6 +116,7 @@ final class CruxRepository
             'trail_id' => $crux->getTrailId(),
             'name' => $crux->getName(),
             'description' => $crux->getDescription(),
+            'description_en' => $crux->getDescriptionEn(),
             'sort_order' => $crux->getSortOrder(),
             'image_path' => $crux->getImagePath(),
             'video_path' => $crux->getVideoPath(),
@@ -135,6 +136,7 @@ final class CruxRepository
              SET trail_id = :trail_id,
                  name = :name,
                  description = :description,
+                 description_en = :description_en,
                  sort_order = :sort_order,
                  image_path = :image_path,
                  video_path = :video_path,
@@ -146,6 +148,7 @@ final class CruxRepository
             'trail_id' => $crux->getTrailId(),
             'name' => $crux->getName(),
             'description' => $crux->getDescription(),
+            'description_en' => $crux->getDescriptionEn(),
             'sort_order' => $crux->getSortOrder(),
             'image_path' => $crux->getImagePath(),
             'video_path' => $crux->getVideoPath(),
@@ -173,6 +176,9 @@ final class CruxRepository
             $row['video_path'] === null ? null : (string) $row['video_path'],
             new DateTimeImmutable((string) $row['created_at']),
             new DateTimeImmutable((string) $row['updated_at']),
+            ($row['description_en'] ?? null) === null || $row['description_en'] === ''
+                ? null
+                : (string) $row['description_en'],
         );
     }
 }

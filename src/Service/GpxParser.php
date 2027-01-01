@@ -11,6 +11,10 @@ final class GpxParser
 {
     private const LOOP_DISTANCE_KM = 0.15;
 
+    public function __construct(private Translator $translator)
+    {
+    }
+
     /**
      * @return array{
      *     points: list<array{lat: float, lon: float, ele: float|null, distanceKm: float}>,
@@ -26,7 +30,7 @@ final class GpxParser
     public function parseFile(string $absolutePath): array
     {
         if (!is_file($absolutePath)) {
-            throw new RuntimeException('Nie znaleziono pliku GPX.');
+            throw new RuntimeException($this->translator->get('gpx.missing'));
         }
 
         $previous = libxml_use_internal_errors(true);
@@ -35,12 +39,12 @@ final class GpxParser
         libxml_use_internal_errors($previous);
 
         if (!$xml instanceof SimpleXMLElement) {
-            throw new RuntimeException('Plik GPX jest nieprawidłowy.');
+            throw new RuntimeException($this->translator->get('gpx.invalid'));
         }
 
         $points = $this->readTrackPoints($xml);
         if (count($points) < 2) {
-            throw new RuntimeException('Plik GPX musi zawierać co najmniej dwa punkty trasy.');
+            throw new RuntimeException($this->translator->get('gpx.points'));
         }
 
         $points = $this->withDistance($points);
@@ -346,7 +350,7 @@ final class GpxParser
         $lon = (float) ($node['lon'] ?? 0);
 
         if ($lat < -90 || $lat > 90 || $lon < -180 || $lon > 180) {
-            throw new RuntimeException('Plik GPX zawiera nieprawidłowe współrzędne.');
+            throw new RuntimeException($this->translator->get('gpx.coords'));
         }
 
         $elevation = isset($node->ele) ? (float) $node->ele : null;

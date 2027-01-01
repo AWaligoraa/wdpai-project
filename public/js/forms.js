@@ -1,3 +1,14 @@
+function t(key, replace = {}) {
+    const messages = window.GRAN_I18N || {};
+    let message = messages[key] || key;
+
+    Object.entries(replace).forEach(([name, value]) => {
+        message = message.replaceAll('{' + name + '}', String(value));
+    });
+
+    return message;
+}
+
 function fieldValue(form, name) {
     const field = form.elements.namedItem(name);
     if (!field || typeof field.value !== 'string') {
@@ -44,11 +55,11 @@ function validateLoginForm(form) {
     const password = fieldValue(form, 'password');
 
     if (!validateEmail(email)) {
-        errors.push('Podaj poprawny adres e-mail.');
+        errors.push(t('js.email'));
     }
 
     if (password.length < 8 || password.length > 72) {
-        errors.push('Hasło musi mieć od 8 do 72 znaków.');
+        errors.push(t('js.password_length'));
     }
 
     return errors;
@@ -62,19 +73,19 @@ function validateRegisterForm(form) {
     const confirmation = fieldValue(form, 'passwordConfirmation');
 
     if (name === '' || name.length > 120) {
-        errors.push('Podaj imię i nazwisko (maksymalnie 120 znaków).');
+        errors.push(t('js.name'));
     }
 
     if (!validateEmail(email)) {
-        errors.push('Podaj poprawny adres e-mail.');
+        errors.push(t('js.email'));
     }
 
     if (password.length < 8 || password.length > 72) {
-        errors.push('Hasło musi mieć od 8 do 72 znaków.');
+        errors.push(t('js.password_length'));
     }
 
     if (password !== confirmation) {
-        errors.push('Hasła nie są takie same.');
+        errors.push(t('js.password_mismatch'));
     }
 
     return errors;
@@ -89,30 +100,30 @@ function validateTrailForm(form) {
     const fitness = Number(fieldValue(form, 'fitness'));
 
     if (name === '' || name.length > 150) {
-        errors.push('Podaj nazwę szlaku (maksymalnie 150 znaków).');
+        errors.push(t('js.trail_name'));
     }
 
     if (!Number.isFinite(length) || length < 0 || length > 100) {
-        errors.push('Podaj długość szlaku w kilometrach.');
+        errors.push(t('js.trail_length'));
     }
 
     if (!Number.isInteger(elevation) || elevation < 0 || elevation > 5000) {
-        errors.push('Podaj przewyższenie w metrach.');
+        errors.push(t('js.trail_elevation'));
     }
 
     if (!Number.isInteger(technical) || technical < 1 || technical > 5) {
-        errors.push('Trudność techniczna musi być w zakresie 1–5.');
+        errors.push(t('js.trail_technical'));
     }
 
     if (!Number.isInteger(fitness) || fitness < 1 || fitness > 5) {
-        errors.push('Wymagana kondycja musi być w zakresie 1–5.');
+        errors.push(t('js.trail_fitness'));
     }
 
     const gpxField = form.elements.namedItem('gpx');
     if (gpxField && gpxField.files && gpxField.files.length > 0) {
         const fileName = gpxField.files[0].name.toLowerCase();
         if (!fileName.endsWith('.gpx')) {
-            errors.push('Wgraj trasę jako plik .gpx.');
+            errors.push(t('js.gpx_extension'));
         }
     }
 
@@ -172,38 +183,38 @@ function validateCruxForm(form) {
     const videoEnd = fieldValue(form, 'videoEnd');
 
     if (name === '' || name.length > 150) {
-        errors.push('Podaj nazwę cruxu (maksymalnie 150 znaków).');
+        errors.push(t('js.crux_name'));
     }
 
     if (!Number.isInteger(sortOrder) || sortOrder < 1) {
-        errors.push('Kolejność cruxu musi być liczbą większą od zera.');
+        errors.push(t('js.crux_order'));
     }
 
     if (youtubeUrl === '') {
         if (videoStart !== '' || videoEnd !== '') {
-            errors.push('Podaj link do filmu na YouTube, jeśli ustawiasz czas od albo do.');
+            errors.push(t('js.youtube_required'));
         }
 
         return errors;
     }
 
     if (!parseYoutubeId(youtubeUrl)) {
-        errors.push('Podaj poprawny link do filmu na YouTube.');
+        errors.push(t('js.youtube_invalid'));
     }
 
     const start = parseTimestamp(videoStart);
     const end = parseTimestamp(videoEnd);
 
     if (start === false) {
-        errors.push('Czas „od” podaj w sekundach albo jako minuty:sekundy, np. 1:23.');
+        errors.push(t('js.time_start'));
     }
 
     if (end === false) {
-        errors.push('Czas „do” podaj w sekundach albo jako minuty:sekundy, np. 2:10.');
+        errors.push(t('js.time_end'));
     }
 
     if (typeof start === 'number' && typeof end === 'number' && end <= start) {
-        errors.push('Czas „do” musi być późniejszy niż czas „od”.');
+        errors.push(t('js.time_order'));
     }
 
     return errors;
@@ -217,18 +228,18 @@ function optionalNumber(form, name) {
 function validateFilterForm(form) {
     const errors = [];
     const pairs = [
-        ['technical_min', 'technical_max', 'trudności technicznej'],
-        ['fitness_min', 'fitness_max', 'kondycji'],
-        ['km_min', 'km_max', 'długości'],
-        ['elevation_min', 'elevation_max', 'przewyższenia'],
+        ['technical_min', 'technical_max', 'js.filter_technical'],
+        ['fitness_min', 'fitness_max', 'js.filter_fitness'],
+        ['km_min', 'km_max', 'js.filter_length'],
+        ['elevation_min', 'elevation_max', 'js.filter_elevation'],
     ];
 
-    pairs.forEach(([minName, maxName, label]) => {
+    pairs.forEach(([minName, maxName, labelKey]) => {
         const min = optionalNumber(form, minName);
         const max = optionalNumber(form, maxName);
 
         if (min !== null && max !== null && min > max) {
-            errors.push('Minimalna wartość ' + label + ' nie może być większa od maksymalnej.');
+            errors.push(t('js.filter_range', { label: t(labelKey) }));
         }
     });
 

@@ -1,21 +1,22 @@
 <?php
+require __DIR__ . '/i18n.html.php';
 $trailName = $trail->getName();
-$description = $crux->getDescription() ?? 'Brak opisu cruxu.';
+$description = $crux->descriptionForLocale($locale) ?? $translator->get('crux.no_description');
 ?>
 <main class="page">
         <section class="page-intro">
             <p class="breadcrumbs">
-                <a href="/">Grań</a>
+                <a href="/"><?= $e('app.name') ?></a>
                 <span>/</span>
-                <a href="/trails">Szlaki</a>
+                <a href="/trails"><?= $e('nav.trails') ?></a>
                 <span>/</span>
                 <a href="/trails/<?= (int) $trailId ?>"><?= htmlspecialchars($trailName, ENT_QUOTES, 'UTF-8') ?></a>
                 <span>/</span>
                 <span><?= htmlspecialchars($crux->getName(), ENT_QUOTES, 'UTF-8') ?></span>
             </p>
-            <p class="eyebrow">Crux <?= (int) $crux->getSortOrder() ?> · <?= htmlspecialchars($trailName, ENT_QUOTES, 'UTF-8') ?></p>
+            <p class="eyebrow"><?= $e('crux.eyebrow', ['order' => (int) $crux->getSortOrder(), 'trail' => $trailName]) ?></p>
             <h1><?= htmlspecialchars($crux->getName(), ENT_QUOTES, 'UTF-8') ?></h1>
-            <p>Najtrudniejsze miejsce na trasie: opis, zdjęcia i film przejścia.</p>
+            <p><?= $e('crux.lead') ?></p>
         </section>
 
         <?php if ($mainImage !== null): ?>
@@ -36,15 +37,15 @@ $description = $crux->getDescription() ?? 'Brak opisu cruxu.';
 
         <section class="detail-grid">
             <article class="card">
-                <h2>Opis przejścia</h2>
+                <h2><?= $e('crux.description') ?></h2>
                 <p><?= nl2br(htmlspecialchars($description, ENT_QUOTES, 'UTF-8')) ?></p>
                 <?php if ($mainImage !== null && !empty($mainImage->getAlt())): ?>
                     <p class="meta"><?= htmlspecialchars((string) $mainImage->getAlt(), ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
                 <p class="form-actions">
-                    <a class="button" href="/trails/<?= (int) $trailId ?>">Wróć do szlaku</a>
+                    <a class="button" href="/trails/<?= (int) $trailId ?>"><?= $e('crux.back') ?></a>
                     <?php if (!empty($isAdmin)): ?>
-                        <a class="button" href="/trails/<?= (int) $trailId ?>/cruxes/<?= (int) $crux->getId() ?>/edit">Edytuj crux</a>
+                        <a class="button" href="/trails/<?= (int) $trailId ?>/cruxes/<?= (int) $crux->getId() ?>/edit"><?= $e('crux.edit') ?></a>
                     <?php endif; ?>
                 </p>
                 <?php if (!empty($isAdmin)): ?>
@@ -54,17 +55,17 @@ $description = $crux->getDescription() ?? 'Brak opisu cruxu.';
                             name="csrfToken"
                             value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>"
                         >
-                        <button type="submit">Usuń crux</button>
+                        <button type="submit"><?= $e('crux.delete') ?></button>
                     </form>
                 <?php endif; ?>
             </article>
             <article class="card">
-                <h2>Film z przejścia</h2>
+                <h2><?= $e('crux.video') ?></h2>
                 <?php if (is_array($video ?? null)): ?>
                     <iframe
                         class="media-video"
                         src="<?= htmlspecialchars((string) $video['embedUrl'], ENT_QUOTES, 'UTF-8') ?>"
-                        title="Film z przejścia: <?= htmlspecialchars($crux->getName(), ENT_QUOTES, 'UTF-8') ?>"
+                        title="<?= $e('crux.video_title', ['name' => $crux->getName()]) ?>"
                         allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen
                         loading="lazy"
@@ -72,32 +73,29 @@ $description = $crux->getDescription() ?? 'Brak opisu cruxu.';
                     ></iframe>
                     <?php if ($video['startLabel'] !== '' || $video['endLabel'] !== ''): ?>
                         <p class="meta">
-                            Fragment
+                            <?= $e('crux.video_fragment') ?>
                             <?php if ($video['startLabel'] !== ''): ?>
-                                od <?= htmlspecialchars((string) $video['startLabel'], ENT_QUOTES, 'UTF-8') ?>
+                                <?= $e('crux.video_from', ['value' => (string) $video['startLabel']]) ?>
                             <?php endif; ?>
                             <?php if ($video['endLabel'] !== ''): ?>
-                                do <?= htmlspecialchars((string) $video['endLabel'], ENT_QUOTES, 'UTF-8') ?>
+                                <?= $e('crux.video_to', ['value' => (string) $video['endLabel']]) ?>
                             <?php endif; ?>
                         </p>
                     <?php endif; ?>
                     <p class="meta">
-                        <a href="<?= htmlspecialchars((string) $video['watchUrl'], ENT_QUOTES, 'UTF-8') ?>" rel="noopener noreferrer" target="_blank">Otwórz film na YouTube</a>
+                        <a href="<?= htmlspecialchars((string) $video['watchUrl'], ENT_QUOTES, 'UTF-8') ?>" rel="noopener noreferrer" target="_blank"><?= $e('crux.video_watch') ?></a>
                     </p>
                 <?php else: ?>
-                    <p class="meta">Brak filmu z przejścia.</p>
+                    <p class="meta"><?= $e('crux.video_missing') ?></p>
                 <?php endif; ?>
-                <p class="warning-box">
-                    Na tym odcinku trzymaj się ubezpieczeń i nie wyprzedzaj
-                    na ślepo. Przy oblodzeniu albo burzy zejdź z grani.
-                </p>
+                <p class="warning-box"><?= $e('crux.warning') ?></p>
             </article>
         </section>
 
         <section>
-            <h2>Zdjęcia z przejścia</h2>
+            <h2><?= $e('crux.gallery') ?></h2>
             <?php if (($gallery ?? []) === []): ?>
-                <p class="meta">Brak dodatkowych zdjęć z przejścia.</p>
+                <p class="meta"><?= $e('crux.gallery_empty') ?></p>
             <?php else: ?>
                 <div class="media-grid">
                     <?php foreach ($gallery as $item): ?>

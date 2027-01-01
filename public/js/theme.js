@@ -32,9 +32,12 @@ function syncThemeToggle() {
 
     const isDark = getCurrentTheme() === 'dark';
     themeToggle.setAttribute('aria-pressed', String(isDark));
+    const messages = window.GRAN_I18N || {};
     themeToggle.setAttribute(
         'aria-label',
-        isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'
+        isDark
+            ? (messages['js.theme_light'] || 'Włącz jasny motyw')
+            : (messages['js.theme_dark'] || 'Włącz ciemny motyw')
     );
 }
 

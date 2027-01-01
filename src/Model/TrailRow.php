@@ -15,6 +15,7 @@ final class TrailRow
     public mixed $name = null;
     public mixed $region = null;
     public mixed $description = null;
+    public mixed $description_en = null;
     public mixed $length_km = null;
     public mixed $elevation_m = null;
     public mixed $duration_hours = null;

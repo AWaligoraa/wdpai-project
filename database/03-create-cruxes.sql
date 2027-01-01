@@ -3,6 +3,7 @@ CREATE TABLE cruxes (
     trail_id BIGINT NOT NULL,
     name VARCHAR(150) NOT NULL,
     description TEXT NULL,
+    description_en TEXT NULL,
     sort_order INTEGER NOT NULL DEFAULT 1,
     image_path VARCHAR(255) NULL,
     video_path VARCHAR(255) NULL,
