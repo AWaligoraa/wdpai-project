@@ -13,7 +13,7 @@ use RuntimeException;
 
 final class TrailRepository
 {
-    private const SELECT_COLUMNS = 't.id, t.name, t.region, t.description, t.length_km, t.elevation_m,
+    private const SELECT_COLUMNS = 't.id, t.name, t.region, t.description, t.description_en, t.length_km, t.elevation_m,
         t.duration_hours, t.exposure, t.technical, t.fitness, t.has_hut, t.image_path, t.image_alt,
         t.gpx_path, t.created_at, t.updated_at, COUNT(c.id) AS crux_count';
 
@@ -92,7 +92,7 @@ final class TrailRepository
     public function findRow(int $id): ?TrailRow
     {
         $statement = $this->database->prepare(
-            'SELECT t.id, t.name, t.region, t.description, t.length_km, t.elevation_m,
+            'SELECT t.id, t.name, t.region, t.description, t.description_en, t.length_km, t.elevation_m,
                     t.duration_hours, t.exposure, t.technical, t.fitness, t.has_hut,
                     t.image_path, t.image_alt, t.created_at, t.updated_at
              FROM trails t
@@ -199,10 +199,10 @@ final class TrailRepository
     {
         $statement = $this->database->prepare(
             'INSERT INTO trails (
-                name, region, description, length_km, elevation_m, duration_hours,
+                name, region, description, description_en, length_km, elevation_m, duration_hours,
                 exposure, technical, fitness, has_hut, image_path, image_alt, gpx_path
              ) VALUES (
-                :name, :region, :description, :length_km, :elevation_m, :duration_hours,
+                :name, :region, :description, :description_en, :length_km, :elevation_m, :duration_hours,
                 :exposure, :technical, :fitness, :has_hut, :image_path, :image_alt, :gpx_path
              )
              RETURNING id'
@@ -224,6 +224,7 @@ final class TrailRepository
              SET name = :name,
                  region = :region,
                  description = :description,
+                 description_en = :description_en,
                  length_km = :length_km,
                  elevation_m = :elevation_m,
                  duration_hours = :duration_hours,
@@ -255,6 +256,7 @@ final class TrailRepository
         $statement->bindValue('name', $trail->getName());
         $statement->bindValue('region', $trail->getRegion());
         $statement->bindValue('description', $trail->getDescription());
+        $statement->bindValue('description_en', $trail->getDescriptionEn());
         $statement->bindValue('length_km', $trail->getLengthKm());
         $statement->bindValue('elevation_m', $trail->getElevationM(), PDO::PARAM_INT);
         $statement->bindValue('duration_hours', $trail->getDurationHours());
@@ -297,6 +299,9 @@ final class TrailRepository
             new DateTimeImmutable((string) $row['created_at']),
             new DateTimeImmutable((string) $row['updated_at']),
             (int) ($row['crux_count'] ?? 0),
+            ($row['description_en'] ?? null) === null || $row['description_en'] === ''
+                ? null
+                : (string) $row['description_en'],
         );
     }
 

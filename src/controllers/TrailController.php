@@ -11,6 +11,7 @@ use App\Repository\TrailRepository;
 use App\Repository\TrailWaypointRepository;
 use App\Service\GpxParser;
 use App\Service\MapaTurystycznaWaypointNamer;
+use App\Service\Translator;
 use App\Service\UploadService;
 use App\ValueObject\Exposure;
 use RuntimeException;
@@ -19,6 +20,7 @@ use Throwable;
 final class TrailController extends AppController
 {
     public function __construct(
+        Translator $translator,
         private TrailRepository $trailRepository,
         private CruxRepository $cruxRepository,
         private CruxMediaRepository $mediaRepository,
@@ -27,6 +29,7 @@ final class TrailController extends AppController
         private GpxParser $gpxParser,
         private MapaTurystycznaWaypointNamer $waypointNamer,
     ) {
+        parent::__construct($translator);
     }
 
     public function index(): void
@@ -35,10 +38,29 @@ final class TrailController extends AppController
         $trails = $this->trailRepository->filter($filters);
 
         $this->render('trails', [
-            'pageTitle' => 'Szlaki',
+            'pageTitle' => $this->t('trails.title'),
             'trails' => $trails,
             'filters' => $filters,
+            'includeTrailFilters' => true,
         ]);
+    }
+
+    public function apiIndex(): void
+    {
+        $this->respondWithFilteredTrails($_GET, false);
+    }
+
+    public function apiFilter(): void
+    {
+        $payload = $this->readJsonBody();
+        if ($payload === null) {
+            $this->json([
+                'ok' => false,
+                'errors' => [$this->t('error.api_json')],
+            ], 400);
+        }
+
+        $this->respondWithFilteredTrails($payload, true);
     }
 
     public function create(): void
@@ -56,7 +78,7 @@ final class TrailController extends AppController
 
         if (!$this->isCsrfTokenValid($token)) {
             http_response_code(403);
-            $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
+            $errors[] = $this->t('error.csrf');
         }
 
         $photo = $_FILES['photo'] ?? [];
@@ -103,6 +125,10 @@ final class TrailController extends AppController
             $imagePath,
             $form['name'],
             $gpxPath,
+            null,
+            null,
+            0,
+            $form['descriptionEn'] !== '' ? $form['descriptionEn'] : null,
         );
 
         try {
@@ -113,7 +139,7 @@ final class TrailController extends AppController
         } catch (Throwable) {
             $this->uploads->deletePublicFile($imagePath);
             $this->uploads->deletePublicFile($gpxPath);
-            $this->renderTrailForm(null, $form, ['Nie udało się zapisać szlaku. Spróbuj ponownie.']);
+            $this->renderTrailForm(null, $form, [$this->t('error.trail_save')]);
             return;
         }
 
@@ -128,7 +154,7 @@ final class TrailController extends AppController
         if ($trail === null) {
             http_response_code(404);
             $this->render('not-found', [
-                'pageTitle' => 'Nie znaleziono strony',
+                'pageTitle' => $this->t('not_found.title'),
             ]);
             return;
         }
@@ -144,7 +170,7 @@ final class TrailController extends AppController
 
         if (!$this->isCsrfTokenValid($token)) {
             http_response_code(403);
-            $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
+            $errors[] = $this->t('error.csrf');
         }
 
         $photo = $_FILES['photo'] ?? [];
@@ -200,6 +226,7 @@ final class TrailController extends AppController
             $trail->getCreatedAt(),
             $trail->getUpdatedAt(),
             $trail->getCruxCount(),
+            $form['descriptionEn'] !== '' ? $form['descriptionEn'] : null,
         );
 
         try {
@@ -210,7 +237,7 @@ final class TrailController extends AppController
         } catch (Throwable) {
             $this->uploads->deletePublicFile($uploadedPath);
             $this->uploads->deletePublicFile($uploadedGpxPath);
-            $this->renderTrailForm($trail, $form, ['Nie udało się zapisać zmian. Spróbuj ponownie.']);
+            $this->renderTrailForm($trail, $form, [$this->t('error.trail_update')]);
             return;
         }
 
@@ -232,7 +259,7 @@ final class TrailController extends AppController
         if ($trail === null) {
             http_response_code(404);
             $this->render('not-found', [
-                'pageTitle' => 'Nie znaleziono strony',
+                'pageTitle' => $this->t('not_found.title'),
             ]);
             return;
         }
@@ -257,7 +284,7 @@ final class TrailController extends AppController
         if ($trail === null) {
             http_response_code(404);
             $this->render('not-found', [
-                'pageTitle' => 'Nie znaleziono strony',
+                'pageTitle' => $this->t('not_found.title'),
             ]);
             return;
         }
@@ -266,7 +293,7 @@ final class TrailController extends AppController
         if (!$this->isCsrfTokenValid($token)) {
             http_response_code(403);
             $this->render('not-found', [
-                'pageTitle' => 'Nie znaleziono strony',
+                'pageTitle' => $this->t('not_found.title'),
             ]);
             return;
         }
@@ -293,6 +320,7 @@ final class TrailController extends AppController
      *     name: string,
      *     region: string,
      *     description: string,
+     *     descriptionEn: string,
      *     length: float,
      *     elevation: int,
      *     duration: float|null,
@@ -306,7 +334,7 @@ final class TrailController extends AppController
     private function renderTrailForm(?Trail $trail, array $form, array $errors): void
     {
         $this->render('trail-form', [
-            'pageTitle' => $trail === null ? 'Dodaj szlak' : 'Edytuj szlak',
+            'pageTitle' => $trail === null ? $this->t('form.trail_new_title') : $this->t('form.trail_edit_title'),
             'trail' => $trail,
             'form' => $form,
             'errors' => $errors,
@@ -318,6 +346,7 @@ final class TrailController extends AppController
      *     name: string,
      *     region: string,
      *     description: string,
+     *     descriptionEn: string,
      *     length: float,
      *     elevation: int,
      *     duration: float|null,
@@ -333,6 +362,7 @@ final class TrailController extends AppController
             'name' => $trail->getName(),
             'region' => (string) $trail->getRegion(),
             'description' => (string) $trail->getDescription(),
+            'descriptionEn' => (string) $trail->getDescriptionEn(),
             'length' => $trail->getLengthKm(),
             'elevation' => $trail->getElevationM(),
             'duration' => $trail->getDurationHours(),
@@ -349,6 +379,7 @@ final class TrailController extends AppController
      *     name: string,
      *     region: string,
      *     description: string,
+     *     descriptionEn: string,
      *     length: float,
      *     elevation: int,
      *     duration: float|null,
@@ -366,6 +397,7 @@ final class TrailController extends AppController
             'name' => trim((string) ($input['name'] ?? '')),
             'region' => trim((string) ($input['region'] ?? '')),
             'description' => trim((string) ($input['description'] ?? '')),
+            'descriptionEn' => trim((string) ($input['descriptionEn'] ?? '')),
             'length' => (float) ($input['length'] ?? 0),
             'elevation' => (int) ($input['elevation'] ?? 0),
             'duration' => $durationRaw === '' ? null : (float) $durationRaw,
@@ -381,6 +413,7 @@ final class TrailController extends AppController
      *     name: string,
      *     region: string,
      *     description: string,
+     *     descriptionEn: string,
      *     length: float,
      *     elevation: int,
      *     duration: float|null,
@@ -396,35 +429,35 @@ final class TrailController extends AppController
         $errors = [];
 
         if ($form['name'] === '' || mb_strlen($form['name']) > 150) {
-            $errors[] = 'Podaj nazwę szlaku (maksymalnie 150 znaków).';
+            $errors[] = $this->t('error.trail_name');
         }
 
         if (mb_strlen($form['region']) > 100) {
-            $errors[] = 'Region może mieć maksymalnie 100 znaków.';
+            $errors[] = $this->t('error.trail_region');
         }
 
         if ($form['length'] < 0 || $form['length'] > 100) {
-            $errors[] = 'Podaj długość szlaku w kilometrach.';
+            $errors[] = $this->t('error.trail_length');
         }
 
         if ($form['elevation'] < 0 || $form['elevation'] > 5000) {
-            $errors[] = 'Podaj przewyższenie w metrach.';
+            $errors[] = $this->t('error.trail_elevation');
         }
 
         if ($form['duration'] !== null && ($form['duration'] < 0 || $form['duration'] > 99)) {
-            $errors[] = 'Podaj poprawny czas przejścia.';
+            $errors[] = $this->t('error.trail_duration');
         }
 
         if (!in_array($form['exposure'], Exposure::ALLOWED, true)) {
-            $errors[] = 'Wybierz poziom ekspozycji.';
+            $errors[] = $this->t('error.trail_exposure');
         }
 
         if ($form['technical'] < 1 || $form['technical'] > 5) {
-            $errors[] = 'Trudność techniczna musi być w zakresie 1–5.';
+            $errors[] = $this->t('error.trail_technical');
         }
 
         if ($form['fitness'] < 1 || $form['fitness'] > 5) {
-            $errors[] = 'Wymagana kondycja musi być w zakresie 1–5.';
+            $errors[] = $this->t('error.trail_fitness');
         }
 
         return $errors;
@@ -494,7 +527,7 @@ final class TrailController extends AppController
 
         try {
             if ($absolutePath === null) {
-                throw new RuntimeException('Nie udało się odczytać wgranego pliku GPX.');
+                throw new RuntimeException($this->t('error.gpx_read'));
             }
 
             $parsed = $this->gpxParser->parseFile($absolutePath);
@@ -612,5 +645,207 @@ final class TrailController extends AppController
         }
 
         return $number;
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function respondWithFilteredTrails(array $input, bool $requireCsrf): never
+    {
+        if ($requireCsrf) {
+            $token = (string) ($input['csrfToken'] ?? '');
+            if (!$this->isCsrfTokenValid($token)) {
+                $this->json([
+                    'ok' => false,
+                    'errors' => [$this->t('error.csrf')],
+                ], 403);
+            }
+        }
+
+        [$filters, $errors] = $this->readApiFilters($input);
+        if ($errors !== []) {
+            $this->json([
+                'ok' => false,
+                'errors' => $errors,
+            ], 400);
+        }
+
+        $trails = $this->trailRepository->filter($filters);
+        $items = [];
+
+        foreach ($trails as $trail) {
+            $items[] = $this->trailListItem($trail);
+        }
+
+        $this->json([
+            'ok' => true,
+            'count' => count($items),
+            'countLabel' => $this->translator->plural('trails.count', count($items)),
+            'emptyMessage' => $this->t('trails.empty'),
+            'trails' => $items,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function readJsonBody(): ?array
+    {
+        $raw = file_get_contents('php://input');
+        if ($raw === false || trim($raw) === '') {
+            return $_POST;
+        }
+
+        $decoded = json_decode($raw, true);
+
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     * @return array{0: array{
+     *     exposure: string|null,
+     *     technical_min: int|null,
+     *     technical_max: int|null,
+     *     fitness_min: int|null,
+     *     fitness_max: int|null,
+     *     km_min: float|null,
+     *     km_max: float|null,
+     *     elevation_min: int|null,
+     *     elevation_max: int|null,
+     *     huts: bool
+     * }, 1: list<string>}
+     */
+    private function readApiFilters(array $query): array
+    {
+        $errors = [];
+        $allowedExposure = ['niska', 'srednia', 'wysoka', 'skrajna'];
+        $exposure = isset($query['exposure']) ? trim((string) $query['exposure']) : '';
+
+        if ($exposure !== '' && !in_array($exposure, $allowedExposure, true)) {
+            $errors[] = $this->t('error.filter_invalid');
+        }
+
+        $technicalMin = $this->apiOptionalInt($query['technical_min'] ?? null, 1, 5, $errors);
+        $technicalMax = $this->apiOptionalInt($query['technical_max'] ?? null, 1, 5, $errors);
+        $fitnessMin = $this->apiOptionalInt($query['fitness_min'] ?? null, 1, 5, $errors);
+        $fitnessMax = $this->apiOptionalInt($query['fitness_max'] ?? null, 1, 5, $errors);
+        $kmMin = $this->apiOptionalFloat($query['km_min'] ?? null, 0, 100, $errors);
+        $kmMax = $this->apiOptionalFloat($query['km_max'] ?? null, 0, 100, $errors);
+        $elevationMin = $this->apiOptionalInt($query['elevation_min'] ?? null, 0, 5000, $errors);
+        $elevationMax = $this->apiOptionalInt($query['elevation_max'] ?? null, 0, 5000, $errors);
+
+        $this->assertFilterRange($technicalMin, $technicalMax, 'error.filter_technical', $errors);
+        $this->assertFilterRange($fitnessMin, $fitnessMax, 'error.filter_fitness', $errors);
+        $this->assertFilterRange($kmMin, $kmMax, 'error.filter_length', $errors);
+        $this->assertFilterRange($elevationMin, $elevationMax, 'error.filter_elevation', $errors);
+
+        return [[
+            'exposure' => in_array($exposure, $allowedExposure, true) ? $exposure : null,
+            'technical_min' => $technicalMin,
+            'technical_max' => $technicalMax,
+            'fitness_min' => $fitnessMin,
+            'fitness_max' => $fitnessMax,
+            'km_min' => $kmMin,
+            'km_max' => $kmMax,
+            'elevation_min' => $elevationMin,
+            'elevation_max' => $elevationMax,
+            'huts' => isset($query['huts']) && (string) $query['huts'] === '1',
+        ], array_values(array_unique($errors))];
+    }
+
+    /**
+     * @param list<string> $errors
+     */
+    private function apiOptionalInt(mixed $value, int $min, int $max, array &$errors): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (!is_numeric($value) || (int) $value != $value) {
+            $errors[] = $this->t('error.filter_invalid');
+            return null;
+        }
+
+        $number = (int) $value;
+        if ($number < $min || $number > $max) {
+            $errors[] = $this->t('error.filter_invalid');
+            return null;
+        }
+
+        return $number;
+    }
+
+    /**
+     * @param list<string> $errors
+     */
+    private function apiOptionalFloat(mixed $value, float $min, float $max, array &$errors): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (!is_numeric($value)) {
+            $errors[] = $this->t('error.filter_invalid');
+            return null;
+        }
+
+        $number = (float) $value;
+        if ($number < $min || $number > $max) {
+            $errors[] = $this->t('error.filter_invalid');
+            return null;
+        }
+
+        return $number;
+    }
+
+    /**
+     * @param list<string> $errors
+     */
+    private function assertFilterRange(int|float|null $min, int|float|null $max, string $labelKey, array &$errors): void
+    {
+        if ($min !== null && $max !== null && $min > $max) {
+            $errors[] = $this->t('error.filter_range', [
+                'label' => $this->t($labelKey),
+            ]);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function trailListItem(Trail $trail): array
+    {
+        $durationHours = $trail->getDurationHours();
+        $shortDescription = $trail->getShortDescription(120, $this->translator->locale());
+
+        return [
+            'id' => (int) $trail->getId(),
+            'name' => $trail->getName(),
+            'href' => '/trails/' . (int) $trail->getId(),
+            'imagePath' => $trail->getImagePath() ?? '',
+            'imageAlt' => $trail->getImageAlt() ?? $trail->getName(),
+            'exposureBadge' => $this->t('trails.exposure_badge', [
+                'value' => $this->t('exposure.' . $trail->getExposure()),
+            ]),
+            'hasHut' => $trail->hasHut(),
+            'hutBadge' => $this->t('trails.hut_badge'),
+            'lengthLabel' => $this->translator->formatNumber($trail->getLengthKm()) . ' km',
+            'elevationLabel' => '+' . $trail->getElevationM() . ' m',
+            'durationLabel' => $durationHours === null
+                ? '-'
+                : $this->t('trails.duration_short', [
+                    'value' => $this->translator->formatNumber($durationHours),
+                ]),
+            'technicalLabel' => $this->t('trails.technical_short', [
+                'value' => $trail->getTechnical(),
+            ]),
+            'cruxLabel' => $this->translator->plural('trails.crux_count', $trail->getCruxCount()),
+            'shortDescription' => $shortDescription !== ''
+                ? $shortDescription
+                : $this->t('trails.no_description'),
+            'detailsLabel' => $this->t('trails.details'),
+        ];
     }
 }

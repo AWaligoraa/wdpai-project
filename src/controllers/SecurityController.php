@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Repository\UserRepository;
 use App\Service\MailService;
+use App\Service\Translator;
 use PDOException;
 use RuntimeException;
 use Throwable;
@@ -18,9 +19,11 @@ final class SecurityController extends AppController
     private const PASSWORD_MAX_LENGTH = 72;
 
     public function __construct(
+        Translator $translator,
         private UserRepository $users,
         private MailService $mailer,
     ) {
+        parent::__construct($translator);
     }
 
     public function login(): void
@@ -34,7 +37,7 @@ final class SecurityController extends AppController
             }
 
             $this->render('login', [
-                'pageTitle' => 'Logowanie',
+                'pageTitle' => $this->t('auth.login_title'),
                 'registered' => ($_GET['registered'] ?? '') === '1',
                 'mailStatus' => $mailStatus,
             ]);
@@ -48,8 +51,8 @@ final class SecurityController extends AppController
         if (!$this->isCsrfTokenValid($token)) {
             http_response_code(403);
             $this->render('login', [
-                'pageTitle' => 'Logowanie',
-                'errors' => ['Formularz wygasł. Odśwież stronę i spróbuj ponownie.'],
+                'pageTitle' => $this->t('auth.login_title'),
+                'errors' => [$this->t('error.csrf')],
             ]);
             return;
         }
@@ -59,16 +62,16 @@ final class SecurityController extends AppController
             || mb_strlen($password) > self::PASSWORD_MAX_LENGTH
         ) {
             $this->render('login', [
-                'pageTitle' => 'Logowanie',
-                'errors' => ['Nieprawidłowa długość danych wejściowych.'],
+                'pageTitle' => $this->t('auth.login_title'),
+                'errors' => [$this->t('error.input_length')],
             ]);
             return;
         }
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $this->render('login', [
-                'pageTitle' => 'Logowanie',
-                'errors' => ['Nieprawidłowy e-mail lub hasło.'],
+                'pageTitle' => $this->t('auth.login_title'),
+                'errors' => [$this->t('error.login')],
                 'email' => $email,
             ]);
             return;
@@ -81,14 +84,16 @@ final class SecurityController extends AppController
             || !password_verify($password, $user->getPasswordHash())
         ) {
             $this->render('login', [
-                'pageTitle' => 'Logowanie',
-                'errors' => ['Nieprawidłowy e-mail lub hasło.'],
+                'pageTitle' => $this->t('auth.login_title'),
+                'errors' => [$this->t('error.login')],
                 'email' => $email,
             ]);
             return;
         }
 
+        $locale = $_SESSION['lang'] ?? $this->translator->locale();
         session_regenerate_id(true);
+        $_SESSION['lang'] = $locale;
         $_SESSION['user_id'] = (int) $user->getId();
         $_SESSION['user_email'] = $user->getEmail();
         $_SESSION['user_name'] = $user->getName();
@@ -104,7 +109,7 @@ final class SecurityController extends AppController
 
         if (!$this->isPost()) {
             $this->render('register', [
-                'pageTitle' => 'Rejestracja',
+                'pageTitle' => $this->t('auth.register_title'),
             ]);
             return;
         }
@@ -119,44 +124,44 @@ final class SecurityController extends AppController
 
         if (!$this->isCsrfTokenValid($token)) {
             http_response_code(403);
-            $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
+            $errors[] = $this->t('error.csrf');
         }
 
         if ($name === '') {
-            $errors[] = 'Podaj imię i nazwisko.';
+            $errors[] = $this->t('error.name');
         }
 
         if (mb_strlen($name) > self::NAME_MAX_LENGTH) {
-            $errors[] = 'Imię i nazwisko może mieć maksymalnie ' . self::NAME_MAX_LENGTH . ' znaków.';
+            $errors[] = $this->t('error.name_length', ['max' => self::NAME_MAX_LENGTH]);
         }
 
         if (mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
-            $errors[] = 'E-mail może mieć maksymalnie ' . self::EMAIL_MAX_LENGTH . ' znaków.';
+            $errors[] = $this->t('error.email_length', ['max' => self::EMAIL_MAX_LENGTH]);
         }
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $errors[] = 'Podaj poprawny adres e-mail.';
+            $errors[] = $this->t('error.email');
         }
 
         if (mb_strlen($password) < self::PASSWORD_MIN_LENGTH) {
-            $errors[] = 'Hasło musi mieć co najmniej ' . self::PASSWORD_MIN_LENGTH . ' znaków.';
+            $errors[] = $this->t('error.password_min', ['min' => self::PASSWORD_MIN_LENGTH]);
         }
 
         if (mb_strlen($password) > self::PASSWORD_MAX_LENGTH) {
-            $errors[] = 'Hasło może mieć maksymalnie ' . self::PASSWORD_MAX_LENGTH . ' znaków.';
+            $errors[] = $this->t('error.password_max', ['max' => self::PASSWORD_MAX_LENGTH]);
         }
 
         if ($password !== $confirmation) {
-            $errors[] = 'Hasła nie są takie same.';
+            $errors[] = $this->t('error.password_mismatch');
         }
 
         if ($errors === [] && $this->users->findByEmail($email) !== null) {
-            $errors[] = 'Konto dla tego adresu już istnieje.';
+            $errors[] = $this->t('error.email_taken');
         }
 
         if ($errors !== []) {
             $this->render('register', [
-                'pageTitle' => 'Rejestracja',
+                'pageTitle' => $this->t('auth.register_title'),
                 'errors' => $errors,
                 'form' => [
                     'name' => $name,
@@ -172,8 +177,8 @@ final class SecurityController extends AppController
             $this->users->create($name, $email, $passwordHash);
         } catch (PDOException) {
             $this->render('register', [
-                'pageTitle' => 'Rejestracja',
-                'errors' => ['Konto dla tego adresu już istnieje.'],
+                'pageTitle' => $this->t('auth.register_title'),
+                'errors' => [$this->t('error.email_taken')],
                 'form' => [
                     'name' => $name,
                     'email' => $email,
@@ -182,8 +187,8 @@ final class SecurityController extends AppController
             return;
         } catch (Throwable) {
             $this->render('register', [
-                'pageTitle' => 'Rejestracja',
-                'errors' => ['Nie udało się utworzyć konta. Spróbuj ponownie.'],
+                'pageTitle' => $this->t('auth.register_title'),
+                'errors' => [$this->t('error.register')],
                 'form' => [
                     'name' => $name,
                     'email' => $email,
@@ -211,9 +216,10 @@ final class SecurityController extends AppController
 
         if (!$this->isCsrfTokenValid($token)) {
             http_response_code(403);
-            exit('Invalid CSRF token');
+            exit($this->t('error.csrf_invalid'));
         }
 
+        $locale = $_SESSION['lang'] ?? $this->translator->locale();
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
@@ -229,6 +235,8 @@ final class SecurityController extends AppController
         }
 
         session_destroy();
+        session_start();
+        $_SESSION['lang'] = $locale;
         $this->preventCachedResponse();
         $this->redirect('/login');
     }
@@ -247,10 +255,10 @@ final class SecurityController extends AppController
 
         http_response_code(403);
         $this->render('not-found', [
-            'pageTitle' => 'Wymagane HTTPS',
-            'eyebrow' => 'Bezpieczeństwo',
+            'pageTitle' => $this->t('error.https_title'),
+            'eyebrow' => $this->t('error.https_eyebrow'),
             'heading' => 'HTTPS',
-            'message' => 'Logowanie i rejestracja są dostępne tylko przez HTTPS (np. https://localhost:8443).',
+            'message' => $this->t('error.https'),
         ]);
         exit;
     }

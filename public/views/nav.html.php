@@ -1,22 +1,35 @@
+<?php require __DIR__ . '/i18n.html.php'; ?>
 <header class="site-header">
-    <p class="logo"><a href="/">Grań</a></p>
+    <p class="logo"><a href="/"><?= $e('app.name') ?></a></p>
     <nav>
         <ul class="nav-list">
-            <li><a href="/">Strona główna</a></li>
-            <li><a href="/trails">Szlaki</a></li>
-            <li><a href="/#o-aplikacji">O aplikacji</a></li>
+            <li><a href="/"><?= $e('nav.home') ?></a></li>
+            <li><a href="/trails"><?= $e('nav.trails') ?></a></li>
+            <li><a href="/#o-aplikacji"><?= $e('nav.about') ?></a></li>
             <?php if (!empty($isAdmin)): ?>
-                <li><a href="/trails/new">Dodaj szlak</a></li>
+                <li><a href="/trails/new"><?= $e('nav.add_trail') ?></a></li>
             <?php endif; ?>
         </ul>
     </nav>
     <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="<?= $e('nav.language') ?>">
+            <a
+                href="/lang/pl"
+                hreflang="pl"
+                <?= $locale === 'pl' ? 'aria-current="true"' : '' ?>
+            ><?= $e('nav.lang_pl') ?></a>
+            <a
+                href="/lang/en"
+                hreflang="en"
+                <?= $locale === 'en' ? 'aria-current="true"' : '' ?>
+            ><?= $e('nav.lang_en') ?></a>
+        </div>
         <button
             class="theme-toggle"
             type="button"
-            aria-label="Włącz ciemny motyw"
+            aria-label="<?= $e('js.theme_dark') ?>"
             aria-pressed="false"
-            title="Zmień motyw"
+            title="<?= $e('nav.theme') ?>"
         >
             <svg class="theme-icon theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"></path>
@@ -37,11 +50,11 @@
                     name="csrfToken"
                     value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>"
                 >
-                <button type="submit">Wyloguj</button>
+                <button type="submit"><?= $e('nav.logout') ?></button>
             </form>
         <?php else: ?>
-            <a class="button" href="/login">Zaloguj</a>
-            <a class="user-icon" href="/register" aria-label="Załóż konto">
+            <a class="button" href="/login"><?= $e('nav.login') ?></a>
+            <a class="user-icon" href="/register" aria-label="<?= $e('nav.register') ?>">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                     <circle cx="12" cy="8" r="3.5"></circle>
                     <path d="M5 20a7 7 0 0 1 14 0"></path>

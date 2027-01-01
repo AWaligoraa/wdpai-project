@@ -161,6 +161,23 @@ main > section {
   gap: 0.6rem;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lang-switch a {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lang-switch a[aria-current="true"] {
+  color: var(--color-heading);
+  text-decoration: underline;
+}
+
 .header-actions .button {
   display: inline-flex;
   align-items: center;
@@ -825,6 +842,15 @@ iframe.media-video {
 .filter-form,
 .trail-form {
   margin: 0;
+}
+
+.filter-status {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+}
+
+.filter-status.is-error {
+  color: var(--color-warning);
 }
 
 .filters-sidebar h2 {

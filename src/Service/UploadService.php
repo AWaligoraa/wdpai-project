@@ -11,6 +11,10 @@ final class UploadService
     private const IMAGE_MAX_BYTES = 5_242_880;
     private const GPX_MAX_BYTES = 2_097_152;
 
+    public function __construct(private Translator $translator)
+    {
+    }
+
     /** @var array<string, string> */
     private const IMAGE_TYPES = [
         'image/jpeg' => 'jpg',
@@ -33,7 +37,7 @@ final class UploadService
     {
         $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
         if ($error !== UPLOAD_ERR_OK) {
-            throw new RuntimeException('Nie udało się wgrać pliku GPX.');
+            throw new RuntimeException($this->translator->get('upload.gpx_failed'));
         }
 
         $tmpName = (string) ($file['tmp_name'] ?? '');
@@ -41,32 +45,32 @@ final class UploadService
         $size = (int) ($file['size'] ?? 0);
 
         if ($tmpName === '' || !is_uploaded_file($tmpName)) {
-            throw new RuntimeException('Nieprawidłowy plik GPX.');
+            throw new RuntimeException($this->translator->get('upload.gpx_invalid'));
         }
 
         if (!str_ends_with($originalName, '.gpx')) {
-            throw new RuntimeException('Dozwolony jest tylko plik .gpx.');
+            throw new RuntimeException($this->translator->get('upload.gpx_extension'));
         }
 
         if ($size <= 0 || $size > self::GPX_MAX_BYTES) {
-            throw new RuntimeException('Plik GPX jest za duży albo pusty.');
+            throw new RuntimeException($this->translator->get('upload.gpx_size'));
         }
 
         $contents = file_get_contents($tmpName);
         if ($contents === false || !str_contains($contents, '<gpx')) {
-            throw new RuntimeException('Plik nie wygląda na poprawny GPX.');
+            throw new RuntimeException($this->translator->get('upload.gpx_content'));
         }
 
         $targetDir = dirname(__DIR__, 2) . '/public/uploads/' . $directory;
         if (!is_dir($targetDir) && !mkdir($targetDir, 0775, true) && !is_dir($targetDir)) {
-            throw new RuntimeException('Nie udało się utworzyć katalogu na pliki.');
+            throw new RuntimeException($this->translator->get('upload.dir'));
         }
 
         $filename = bin2hex(random_bytes(16)) . '.gpx';
         $destination = $targetDir . '/' . $filename;
 
         if (!move_uploaded_file($tmpName, $destination)) {
-            throw new RuntimeException('Nie udało się zapisać pliku GPX.');
+            throw new RuntimeException($this->translator->get('upload.gpx_save'));
         }
 
         return '/uploads/' . $directory . '/' . $filename;
@@ -128,36 +132,36 @@ final class UploadService
     {
         $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
         if ($error !== UPLOAD_ERR_OK) {
-            throw new RuntimeException('Nie udało się wgrać pliku.');
+            throw new RuntimeException($this->translator->get('upload.failed'));
         }
 
         $tmpName = (string) ($file['tmp_name'] ?? '');
         $size = (int) ($file['size'] ?? 0);
 
         if ($tmpName === '' || !is_uploaded_file($tmpName)) {
-            throw new RuntimeException('Nieprawidłowy plik.');
+            throw new RuntimeException($this->translator->get('upload.invalid'));
         }
 
         if ($size <= 0 || $size > $maxBytes) {
-            throw new RuntimeException('Plik jest za duży albo pusty.');
+            throw new RuntimeException($this->translator->get('upload.size'));
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = $finfo->file($tmpName);
         if ($mime === false || !isset($allowedTypes[$mime])) {
-            throw new RuntimeException('Niedozwolony typ pliku.');
+            throw new RuntimeException($this->translator->get('upload.type'));
         }
 
         $targetDir = dirname(__DIR__, 2) . '/public/uploads/' . $directory;
         if (!is_dir($targetDir) && !mkdir($targetDir, 0775, true) && !is_dir($targetDir)) {
-            throw new RuntimeException('Nie udało się utworzyć katalogu na pliki.');
+            throw new RuntimeException($this->translator->get('upload.dir'));
         }
 
         $filename = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mime];
         $destination = $targetDir . '/' . $filename;
 
         if (!move_uploaded_file($tmpName, $destination)) {
-            throw new RuntimeException('Nie udało się zapisać pliku.');
+            throw new RuntimeException($this->translator->get('upload.save'));
         }
 
         return '/uploads/' . $directory . '/' . $filename;

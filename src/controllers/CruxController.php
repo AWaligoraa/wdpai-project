@@ -10,6 +10,7 @@ use App\Model\Trail;
 use App\Repository\CruxMediaRepository;
 use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
+use App\Service\Translator;
 use App\Service\UploadService;
 use App\Service\YoutubeVideo;
 use RuntimeException;
@@ -18,12 +19,14 @@ use Throwable;
 final class CruxController extends AppController
 {
     public function __construct(
+        Translator $translator,
         private CruxRepository $cruxRepository,
         private CruxMediaRepository $mediaRepository,
         private TrailRepository $trailRepository,
         private UploadService $uploads,
         private YoutubeVideo $youtubeVideo,
     ) {
+        parent::__construct($translator);
     }
 
     public function showCrux(int $id, int $cruxId): void
@@ -65,7 +68,7 @@ final class CruxController extends AppController
 
         if (!$this->isPost()) {
             $this->render('crux-form', [
-                'pageTitle' => 'Dodaj crux',
+                'pageTitle' => $this->t('form.crux_new_title'),
                 'trail' => $trail,
                 'crux' => null,
                 'form' => $this->emptyForm($this->cruxRepository->nextSortOrder($id)),
@@ -92,6 +95,11 @@ final class CruxController extends AppController
             $form['name'],
             $form['description'] !== '' ? $form['description'] : null,
             $form['sortOrder'],
+            null,
+            null,
+            null,
+            null,
+            $form['descriptionEn'] !== '' ? $form['descriptionEn'] : null,
         );
 
         try {
@@ -106,7 +114,7 @@ final class CruxController extends AppController
 
             $message = $exception instanceof RuntimeException
                 ? $exception->getMessage()
-                : 'Nie udało się zapisać cruxu.';
+                : $this->t('error.crux_save');
             $this->renderCruxForm($trail, null, $form, [$message]);
             return;
         }
@@ -129,7 +137,7 @@ final class CruxController extends AppController
             $media = $this->mediaRepository->findByCruxId($cruxId);
             $video = $this->firstOfKind($media, CruxMedia::KIND_VIDEO);
             $this->render('crux-form', [
-                'pageTitle' => 'Edytuj crux',
+                'pageTitle' => $this->t('form.crux_edit_title'),
                 'trail' => $trail,
                 'crux' => $crux,
                 'form' => $this->formFromCrux($crux, $video),
@@ -160,6 +168,7 @@ final class CruxController extends AppController
             $crux->getVideoPath(),
             $crux->getCreatedAt(),
             $crux->getUpdatedAt(),
+            $form['descriptionEn'] !== '' ? $form['descriptionEn'] : null,
         );
 
         try {
@@ -171,7 +180,7 @@ final class CruxController extends AppController
         } catch (Throwable $exception) {
             $message = $exception instanceof RuntimeException
                 ? $exception->getMessage()
-                : 'Nie udało się zapisać zmian.';
+                : $this->t('error.crux_update');
             $this->renderCruxForm($trail, $crux, $form, [$message]);
             return;
         }
@@ -213,13 +222,14 @@ final class CruxController extends AppController
     }
 
     /**
-     * @return array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
+     * @return array{name: string, description: string, descriptionEn: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
      */
     private function emptyForm(int $sortOrder): array
     {
         return [
             'name' => '',
             'description' => '',
+            'descriptionEn' => '',
             'sortOrder' => $sortOrder,
             'youtubeUrl' => '',
             'videoStart' => '',
@@ -228,7 +238,7 @@ final class CruxController extends AppController
     }
 
     /**
-     * @return array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
+     * @return array{name: string, description: string, descriptionEn: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
      */
     private function formFromCrux(Crux $crux, ?CruxMedia $video): array
     {
@@ -240,6 +250,7 @@ final class CruxController extends AppController
         return [
             'name' => $crux->getName(),
             'description' => (string) $crux->getDescription(),
+            'descriptionEn' => (string) $crux->getDescriptionEn(),
             'sortOrder' => $crux->getSortOrder(),
             'youtubeUrl' => $videoId !== null ? $this->youtubeVideo->watchUrl($videoId) : '',
             'videoStart' => $this->youtubeVideo->formatTimestamp($video?->getStartSeconds()),
@@ -249,13 +260,14 @@ final class CruxController extends AppController
 
     /**
      * @param array<string, mixed> $input
-     * @return array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
+     * @return array{name: string, description: string, descriptionEn: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string}
      */
     private function readCruxForm(array $input): array
     {
         return [
             'name' => trim((string) ($input['name'] ?? '')),
             'description' => trim((string) ($input['description'] ?? '')),
+            'descriptionEn' => trim((string) ($input['descriptionEn'] ?? '')),
             'sortOrder' => (int) ($input['sortOrder'] ?? 1),
             'youtubeUrl' => trim((string) ($input['youtubeUrl'] ?? '')),
             'videoStart' => trim((string) ($input['videoStart'] ?? '')),
@@ -264,7 +276,7 @@ final class CruxController extends AppController
     }
 
     /**
-     * @param array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
+     * @param array{name: string, description: string, descriptionEn: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
      * @return list<string>
      */
     private function validateCruxForm(array $form): array
@@ -272,37 +284,37 @@ final class CruxController extends AppController
         $errors = [];
 
         if ($form['name'] === '' || mb_strlen($form['name']) > 150) {
-            $errors[] = 'Podaj nazwę cruxu (maksymalnie 150 znaków).';
+            $errors[] = $this->t('error.crux_name');
         }
 
         if ($form['sortOrder'] < 1) {
-            $errors[] = 'Kolejność cruxu musi być liczbą większą od zera.';
+            $errors[] = $this->t('error.crux_order');
         }
 
         if ($form['youtubeUrl'] === '') {
             if ($form['videoStart'] !== '' || $form['videoEnd'] !== '') {
-                $errors[] = 'Podaj link do filmu na YouTube, jeśli ustawiasz czas od albo do.';
+                $errors[] = $this->t('error.youtube_required');
             }
 
             return $errors;
         }
 
         if ($this->youtubeVideo->parseId($form['youtubeUrl']) === null) {
-            $errors[] = 'Podaj poprawny link do filmu na YouTube.';
+            $errors[] = $this->t('error.youtube_invalid');
         }
 
         if (!$this->youtubeVideo->isValidTimestamp($form['videoStart'])) {
-            $errors[] = 'Czas „od” podaj w sekundach albo jako minuty:sekundy, np. 1:23.';
+            $errors[] = $this->t('error.time_start');
         }
 
         if (!$this->youtubeVideo->isValidTimestamp($form['videoEnd'])) {
-            $errors[] = 'Czas „do” podaj w sekundach albo jako minuty:sekundy, np. 2:10.';
+            $errors[] = $this->t('error.time_end');
         }
 
         $start = $this->youtubeVideo->parseTimestamp($form['videoStart']);
         $end = $this->youtubeVideo->parseTimestamp($form['videoEnd']);
         if ($start !== null && $end !== null && $end <= $start) {
-            $errors[] = 'Czas „do” musi być późniejszy niż czas „od”.';
+            $errors[] = $this->t('error.time_order');
         }
 
         return $errors;
@@ -314,12 +326,12 @@ final class CruxController extends AppController
         $token = (string) ($_POST['csrfToken'] ?? '');
         if (!$this->isCsrfTokenValid($token)) {
             http_response_code(403);
-            $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
+            $errors[] = $this->t('error.csrf');
         }
     }
 
     /**
-     * @param array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
+     * @param array{name: string, description: string, descriptionEn: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
      * @param list<string> $errors
      */
     private function renderCruxForm(
@@ -333,7 +345,7 @@ final class CruxController extends AppController
             : [];
 
         $this->render('crux-form', [
-            'pageTitle' => $crux === null ? 'Dodaj crux' : 'Edytuj crux',
+            'pageTitle' => $crux === null ? $this->t('form.crux_new_title') : $this->t('form.crux_edit_title'),
             'trail' => $trail,
             'crux' => $crux,
             'form' => $form,
@@ -385,7 +397,7 @@ final class CruxController extends AppController
     }
 
     /**
-     * @param array{name: string, description: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
+     * @param array{name: string, description: string, descriptionEn: string, sortOrder: int, youtubeUrl: string, videoStart: string, videoEnd: string} $form
      */
     private function storeYoutubeVideo(Crux $crux, array $form): void
     {
@@ -403,7 +415,7 @@ final class CruxController extends AppController
 
         $videoId = $this->youtubeVideo->parseId($form['youtubeUrl']);
         if ($videoId === null) {
-            throw new RuntimeException('Podaj poprawny link do filmu na YouTube.');
+            throw new RuntimeException($this->t('error.youtube_invalid'));
         }
 
         if ($existing !== null) {
@@ -464,6 +476,7 @@ final class CruxController extends AppController
             $videoId !== null ? $this->youtubeVideo->watchUrl($videoId, $video?->getStartSeconds()) : null,
             $crux->getCreatedAt(),
             $crux->getUpdatedAt(),
+            $crux->getDescriptionEn(),
         );
         $this->cruxRepository->update($updated);
     }
@@ -534,7 +547,7 @@ final class CruxController extends AppController
     {
         http_response_code(404);
         $this->render('not-found', [
-            'pageTitle' => 'Nie znaleziono strony',
+            'pageTitle' => $this->t('not_found.title'),
         ]);
     }
 }

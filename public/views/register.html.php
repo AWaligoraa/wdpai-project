@@ -1,8 +1,9 @@
+<?php require __DIR__ . '/i18n.html.php'; ?>
 <main class="page auth-layout">
         <section class="page-intro">
-            <p class="eyebrow">Konto</p>
-            <h1>Rejestracja</h1>
-            <p>Utwórz konto, aby zapisywać swoje decyzje i korzystać z aplikacji.</p>
+            <p class="eyebrow"><?= $e('auth.eyebrow') ?></p>
+            <h1><?= $e('auth.register_title') ?></h1>
+            <p><?= $e('auth.register_lead') ?></p>
         </section>
 
         <section class="card">
@@ -24,7 +25,7 @@
                 >
                 <div class="form-grid">
                     <p class="field field-wide">
-                        <label for="name">Imię i nazwisko</label>
+                        <label for="name"><?= $e('auth.name') ?></label>
                         <input
                             id="name"
                             name="name"
@@ -36,7 +37,7 @@
                         >
                     </p>
                     <p class="field field-wide">
-                        <label for="email">E-mail</label>
+                        <label for="email"><?= $e('auth.email') ?></label>
                         <input
                             id="email"
                             name="email"
@@ -48,7 +49,7 @@
                         >
                     </p>
                     <p class="field field-wide">
-                        <label for="password">Hasło</label>
+                        <label for="password"><?= $e('auth.password') ?></label>
                         <input
                             id="password"
                             name="password"
@@ -60,7 +61,7 @@
                         >
                     </p>
                     <p class="field field-wide">
-                        <label for="passwordConfirmation">Powtórz hasło</label>
+                        <label for="passwordConfirmation"><?= $e('auth.password_confirm') ?></label>
                         <input
                             id="passwordConfirmation"
                             name="passwordConfirmation"
@@ -73,8 +74,8 @@
                     </p>
                 </div>
                 <p class="form-actions">
-                    <button type="submit">Zarejestruj</button>
-                    <a href="/login">Mam już konto</a>
+                    <button type="submit"><?= $e('auth.register_submit') ?></button>
+                    <a href="/login"><?= $e('auth.has_account') ?></a>
                 </p>
             </form>
         </section>

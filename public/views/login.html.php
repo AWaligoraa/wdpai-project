@@ -1,17 +1,18 @@
+<?php require __DIR__ . '/i18n.html.php'; ?>
 <main class="page auth-layout">
         <section class="page-intro">
-            <p class="eyebrow">Konto</p>
-            <h1>Logowanie</h1>
-            <p>Zaloguj się, aby zarządzać szlakami i cruxami.</p>
+            <p class="eyebrow"><?= $e('auth.eyebrow') ?></p>
+            <h1><?= $e('auth.login_title') ?></h1>
+            <p><?= $e('auth.login_lead') ?></p>
         </section>
 
         <section class="card">
             <?php if (!empty($registered)): ?>
-                <p class="message message--success" role="status">Konto zostało utworzone. Możesz się zalogować.</p>
+                <p class="message message--success" role="status"><?= $e('auth.registered') ?></p>
             <?php endif; ?>
 
             <?php if (($mailStatus ?? '') === 'failed'): ?>
-                <p class="message message--warning" role="status">Nie udało się wysłać wiadomości powitalnej.</p>
+                <p class="message message--warning" role="status"><?= $e('auth.mail_failed') ?></p>
             <?php endif; ?>
 
             <?php if (($errors ?? []) !== []): ?>
@@ -32,7 +33,7 @@
                 >
                 <div class="form-grid">
                     <p class="field field-wide">
-                        <label for="email">E-mail</label>
+                        <label for="email"><?= $e('auth.email') ?></label>
                         <input
                             id="email"
                             name="email"
@@ -44,7 +45,7 @@
                         >
                     </p>
                     <p class="field field-wide">
-                        <label for="password">Hasło</label>
+                        <label for="password"><?= $e('auth.password') ?></label>
                         <input
                             id="password"
                             name="password"
@@ -57,8 +58,8 @@
                     </p>
                 </div>
                 <p class="form-actions">
-                    <button type="submit">Zaloguj</button>
-                    <a href="/register">Załóż konto</a>
+                    <button type="submit"><?= $e('auth.login_submit') ?></button>
+                    <a href="/register"><?= $e('nav.register') ?></a>
                 </p>
             </form>
         </section>

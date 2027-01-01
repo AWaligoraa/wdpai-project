@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controller\CruxController;
 use App\Controller\DefaultController;
+use App\Controller\LocaleController;
 use App\Controller\SecurityController;
 use App\Controller\TrailController;
 use App\Database;
@@ -16,6 +17,7 @@ use App\Routing;
 use App\Service\GpxParser;
 use App\Service\MailService;
 use App\Service\MapaTurystycznaWaypointNamer;
+use App\Service\Translator;
 use App\Service\UploadService;
 use App\Service\YoutubeVideo;
 
@@ -38,6 +40,13 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+$locale = (string) ($_SESSION['lang'] ?? Translator::DEFAULT_LOCALE);
+if (!in_array($locale, Translator::LOCALES, true)) {
+    $locale = Translator::DEFAULT_LOCALE;
+}
+$_SESSION['lang'] = $locale;
+$translator = new Translator($locale);
+
 $database = (new Database())->connect();
 $trailRepository = new TrailRepository($database);
 $trailWaypointRepository = new TrailWaypointRepository($database);
@@ -45,16 +54,18 @@ $cruxRepository = new CruxRepository($database);
 $cruxMediaRepository = new CruxMediaRepository($database);
 $userRepository = new UserRepository($database);
 $mailService = new MailService();
-$uploadService = new UploadService();
+$uploadService = new UploadService($translator);
 $youtubeVideo = new YoutubeVideo();
-$gpxParser = new GpxParser();
+$gpxParser = new GpxParser($translator);
 $waypointNamer = new MapaTurystycznaWaypointNamer();
 
 if (!empty($_SESSION['user_id'])) {
     $sessionUser = $userRepository->find((int) $_SESSION['user_id']);
 
     if ($sessionUser === null) {
+        $savedLocale = $_SESSION['lang'] ?? $locale;
         $_SESSION = [];
+        $_SESSION['lang'] = $savedLocale;
     } else {
         $_SESSION['user_email'] = $sessionUser->getEmail();
         $_SESSION['user_name'] = $sessionUser->getName();
@@ -62,8 +73,9 @@ if (!empty($_SESSION['user_id'])) {
     }
 }
 
-$defaultController = new DefaultController($trailRepository, $cruxRepository);
+$defaultController = new DefaultController($translator, $trailRepository, $cruxRepository);
 $trailController = new TrailController(
+    $translator,
     $trailRepository,
     $cruxRepository,
     $cruxMediaRepository,
@@ -73,13 +85,15 @@ $trailController = new TrailController(
     $waypointNamer,
 );
 $cruxController = new CruxController(
+    $translator,
     $cruxRepository,
     $cruxMediaRepository,
     $trailRepository,
     $uploadService,
     $youtubeVideo,
 );
-$securityController = new SecurityController($userRepository, $mailService);
+$securityController = new SecurityController($translator, $userRepository, $mailService);
+$localeController = new LocaleController($translator);
 
 $routing = new Routing();
 
@@ -89,6 +103,10 @@ $routing->post('/login', $securityController, 'login');
 $routing->get('/register', $securityController, 'register');
 $routing->post('/register', $securityController, 'register');
 $routing->post('/logout', $securityController, 'logout');
+$routing->get('/lang/pl', $localeController, 'polish');
+$routing->get('/lang/en', $localeController, 'english');
+$routing->get('/api/trails', $trailController, 'apiIndex');
+$routing->post('/api/trails', $trailController, 'apiFilter');
 $routing->get('/trails', $trailController, 'index');
 $routing->get('/trails/new', $trailController, 'create');
 $routing->post('/trails/new', $trailController, 'create');

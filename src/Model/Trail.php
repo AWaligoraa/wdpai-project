@@ -31,6 +31,7 @@ final class Trail
         private ?DateTimeImmutable $createdAt = null,
         private ?DateTimeImmutable $updatedAt = null,
         private int $cruxCount = 0,
+        private ?string $descriptionEn = null,
     ) {
     }
 
@@ -59,6 +60,25 @@ final class Trail
         return $this->description;
     }
 
+    public function getDescriptionEn(): ?string
+    {
+        return $this->descriptionEn;
+    }
+
+    public function descriptionForLocale(string $locale): ?string
+    {
+        if ($locale === 'en') {
+            $english = trim((string) $this->descriptionEn);
+            if ($english !== '') {
+                return $english;
+            }
+        }
+
+        $polish = trim((string) $this->description);
+
+        return $polish === '' ? null : $polish;
+    }
+
     public function getLengthKm(): float
     {
         return $this->lengthKm;
@@ -84,12 +104,14 @@ final class Trail
         return (new Exposure($this->exposure))->label();
     }
 
-    public function getShortDescription(int $length = 80): string
+    public function getShortDescription(int $length = 80, ?string $locale = null): string
     {
-        $description = trim((string) $this->description);
+        $description = trim((string) ($locale === null
+            ? $this->description
+            : $this->descriptionForLocale($locale)));
 
         if ($description === '') {
-            return 'Brak opisu.';
+            return '';
         }
 
         if (mb_strlen($description) <= $length) {

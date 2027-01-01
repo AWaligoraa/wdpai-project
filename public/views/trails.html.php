@@ -1,41 +1,43 @@
 <?php
+require __DIR__ . '/i18n.html.php';
 $trailCount = count($trails);
-$resultLabel = $trailCount === 1 ? '1 szlak' : $trailCount . ' szlaki';
-if ($trailCount === 0 || $trailCount >= 5) {
-    $resultLabel = $trailCount . ' szlaków';
-}
+$resultLabel = $translator->plural('trails.count', $trailCount);
 ?>
 <main class="page">
         <section class="page-intro">
             <p class="breadcrumbs">
-                <a href="/">Grań</a>
+                <a href="/"><?= $e('app.name') ?></a>
                 <span>/</span>
-                <span>Szlaki</span>
+                <span><?= $e('nav.trails') ?></span>
             </p>
-            <p class="eyebrow">Odkrywaj Tatry</p>
-            <h1>Szlaki w Tatrach</h1>
-            <p>
-                Ustaw filtry po lewej i porównaj ekspozycję, trudność,
-                długość oraz schroniska, zanim wybierzesz trasę.
-            </p>
+            <p class="eyebrow"><?= $e('trails.eyebrow') ?></p>
+            <h1><?= $e('trails.title') ?></h1>
+            <p><?= $e('trails.lead') ?></p>
         </section>
 
         <div class="trails-layout">
             <aside class="card filters-sidebar" aria-labelledby="filters-title">
-                <h2 id="filters-title">Filtry</h2>
-                <form class="filter-form" method="get" action="/trails" data-validate="filters" novalidate>
+                <h2 id="filters-title"><?= $e('trails.filters') ?></h2>
+                <form
+                    class="filter-form"
+                    method="get"
+                    action="/trails"
+                    data-validate="filters"
+                    data-filter-api="1"
+                    novalidate
+                >
                     <fieldset class="filter-group">
-                        <legend>Ekspozycja</legend>
+                        <legend><?= $e('trails.exposure') ?></legend>
                         <p class="field">
-                            <label for="exposure">Poziom</label>
+                            <label for="exposure"><?= $e('trails.level') ?></label>
                             <select id="exposure" name="exposure">
-                                <option value="">Dowolna</option>
-                                <?php foreach (['niska' => 'Niska', 'srednia' => 'Średnia', 'wysoka' => 'Wysoka', 'skrajna' => 'Skrajna'] as $value => $label): ?>
+                                <option value=""><?= $e('trails.exposure_any') ?></option>
+                                <?php foreach (['niska', 'srednia', 'wysoka', 'skrajna'] as $value): ?>
                                     <option
                                         value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>"
                                         <?= ($filters['exposure'] ?? null) === $value ? 'selected' : '' ?>
                                     >
-                                        <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                        <?= $e('exposure.option.' . $value) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -43,10 +45,10 @@ if ($trailCount === 0 || $trailCount >= 5) {
                     </fieldset>
 
                     <fieldset class="filter-group">
-                        <legend>Trudność techniczna</legend>
+                        <legend><?= $e('trails.technical') ?></legend>
                         <div class="range-row">
                             <p class="field">
-                                <label for="technical-min">Od</label>
+                                <label for="technical-min"><?= $e('trails.from') ?></label>
                                 <input
                                     id="technical-min"
                                     name="technical_min"
@@ -58,7 +60,7 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                 >
                             </p>
                             <p class="field">
-                                <label for="technical-max">Do</label>
+                                <label for="technical-max"><?= $e('trails.to') ?></label>
                                 <input
                                     id="technical-max"
                                     name="technical_max"
@@ -73,10 +75,10 @@ if ($trailCount === 0 || $trailCount >= 5) {
                     </fieldset>
 
                     <fieldset class="filter-group">
-                        <legend>Wymagana kondycja</legend>
+                        <legend><?= $e('trails.fitness') ?></legend>
                         <div class="range-row">
                             <p class="field">
-                                <label for="fitness-min">Od</label>
+                                <label for="fitness-min"><?= $e('trails.from') ?></label>
                                 <input
                                     id="fitness-min"
                                     name="fitness_min"
@@ -88,7 +90,7 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                 >
                             </p>
                             <p class="field">
-                                <label for="fitness-max">Do</label>
+                                <label for="fitness-max"><?= $e('trails.to') ?></label>
                                 <input
                                     id="fitness-max"
                                     name="fitness_max"
@@ -103,10 +105,10 @@ if ($trailCount === 0 || $trailCount >= 5) {
                     </fieldset>
 
                     <fieldset class="filter-group">
-                        <legend>Długość (km)</legend>
+                        <legend><?= $e('trails.length') ?></legend>
                         <div class="range-row">
                             <p class="field">
-                                <label for="km-min">Od</label>
+                                <label for="km-min"><?= $e('trails.from') ?></label>
                                 <input
                                     id="km-min"
                                     name="km_min"
@@ -118,7 +120,7 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                 >
                             </p>
                             <p class="field">
-                                <label for="km-max">Do</label>
+                                <label for="km-max"><?= $e('trails.to') ?></label>
                                 <input
                                     id="km-max"
                                     name="km_max"
@@ -133,10 +135,10 @@ if ($trailCount === 0 || $trailCount >= 5) {
                     </fieldset>
 
                     <fieldset class="filter-group">
-                        <legend>Przewyższenie (m)</legend>
+                        <legend><?= $e('trails.elevation') ?></legend>
                         <div class="range-row">
                             <p class="field">
-                                <label for="elevation-min">Od</label>
+                                <label for="elevation-min"><?= $e('trails.from') ?></label>
                                 <input
                                     id="elevation-min"
                                     name="elevation_min"
@@ -147,7 +149,7 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                 >
                             </p>
                             <p class="field">
-                                <label for="elevation-max">Do</label>
+                                <label for="elevation-max"><?= $e('trails.to') ?></label>
                                 <input
                                     id="elevation-max"
                                     name="elevation_max"
@@ -169,40 +171,42 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                 value="1"
                                 <?= !empty($filters['huts']) ? 'checked' : '' ?>
                             >
-                            Tylko ze schroniskiem
+                            <?= $e('trails.huts') ?>
                         </label>
                     </p>
 
                     <p class="form-actions">
-                        <button type="submit">Pokaż szlaki</button>
-                        <a href="/trails">Wyczyść</a>
+                        <button type="submit"><?= $e('trails.apply') ?></button>
+                        <a href="/trails" data-filter-clear><?= $e('trails.clear') ?></a>
                     </p>
                 </form>
             </aside>
 
-            <section class="trails-results" aria-labelledby="results-title">
+            <section class="trails-results" aria-labelledby="results-title" aria-live="polite">
                 <div class="section-heading">
-                    <h2 id="results-title">Wyniki</h2>
-                    <p class="meta"><?= htmlspecialchars($resultLabel, ENT_QUOTES, 'UTF-8') ?></p>
+                    <h2 id="results-title"><?= $e('trails.results') ?></h2>
+                    <p class="meta" data-results-count><?= htmlspecialchars($resultLabel, ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
+                <p class="filter-status" data-filter-status hidden></p>
 
                 <?php if ($trailCount === 0): ?>
-                    <p class="meta">Brak szlaków dla wybranych filtrów.</p>
+                    <p class="meta" data-results-empty><?= $e('trails.empty') ?></p>
+                    <ul class="trail-results-list" data-results-list hidden></ul>
                 <?php else: ?>
-                    <ul class="trail-results-list">
+                    <p class="meta" data-results-empty hidden><?= $e('trails.empty') ?></p>
+                    <ul class="trail-results-list" data-results-list>
                         <?php foreach ($trails as $trail): ?>
                             <?php
-                            $lengthLabel = str_replace('.', ',', (string) $trail->getLengthKm());
+                            $lengthLabel = $translator->formatNumber($trail->getLengthKm());
                             $durationHours = $trail->getDurationHours();
                             $durationLabel = $durationHours === null
                                 ? '-'
-                                : str_replace('.', ',', (string) $durationHours);
+                                : $translator->formatNumber($durationHours);
                             $imagePath = $trail->getImagePath() ?? '';
                             $imageAlt = $trail->getImageAlt() ?? $trail->getName();
-                            $cruxCount = $trail->getCruxCount();
-                            $cruxLabel = $cruxCount === 1 ? '1 crux' : $cruxCount . ' cruxy';
-                            if ($cruxCount === 0 || $cruxCount >= 5) {
-                                $cruxLabel = $cruxCount . ' cruxów';
+                            $shortDescription = $trail->getShortDescription(120, $locale);
+                            if ($shortDescription === '') {
+                                $shortDescription = $translator->get('trails.no_description');
                             }
                             ?>
                             <li class="card trail-result-card">
@@ -216,9 +220,9 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                         >
                                     <?php endif; ?>
                                     <div class="badge-row">
-                                        <span class="badge">Ekspozycja <?= htmlspecialchars($trail->getExposureLabel(), ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="badge"><?= $e('trails.exposure_badge', ['value' => $translator->get('exposure.' . $trail->getExposure())]) ?></span>
                                         <?php if ($trail->hasHut()): ?>
-                                            <span class="badge badge-accent">Schronisko</span>
+                                            <span class="badge badge-accent"><?= $e('trails.hut_badge') ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -231,14 +235,14 @@ if ($trailCount === 0 || $trailCount >= 5) {
                                     <p class="param-row">
                                         <span><strong><?= htmlspecialchars($lengthLabel, ENT_QUOTES, 'UTF-8') ?> km</strong></span>
                                         <span>+<?= (int) $trail->getElevationM() ?> m</span>
-                                        <span>ok. <?= htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8') ?> h</span>
-                                        <span>trudność <?= (int) $trail->getTechnical() ?>/5</span>
-                                        <span><?= htmlspecialchars($cruxLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span><?= $e('trails.duration_short', ['value' => $durationLabel]) ?></span>
+                                        <span><?= $e('trails.technical_short', ['value' => (int) $trail->getTechnical()]) ?></span>
+                                        <span><?= htmlspecialchars($translator->plural('trails.crux_count', $trail->getCruxCount()), ENT_QUOTES, 'UTF-8') ?></span>
                                     </p>
                                     <p>
-                                        <?= htmlspecialchars($trail->getShortDescription(120), ENT_QUOTES, 'UTF-8') ?>
+                                        <?= htmlspecialchars($shortDescription, ENT_QUOTES, 'UTF-8') ?>
                                     </p>
-                                    <a class="button" href="/trails/<?= (int) $trail->getId() ?>">Pokaż szczegóły</a>
+                                    <a class="button" href="/trails/<?= (int) $trail->getId() ?>"><?= $e('trails.details') ?></a>
                                 </div>
                             </li>
                         <?php endforeach; ?>

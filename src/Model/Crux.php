@@ -18,6 +18,7 @@ final class Crux
         private ?string $videoPath = null,
         private ?DateTimeImmutable $createdAt = null,
         private ?DateTimeImmutable $updatedAt = null,
+        private ?string $descriptionEn = null,
     ) {
     }
 
@@ -44,6 +45,25 @@ final class Crux
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    public function getDescriptionEn(): ?string
+    {
+        return $this->descriptionEn;
+    }
+
+    public function descriptionForLocale(string $locale): ?string
+    {
+        if ($locale === 'en') {
+            $english = trim((string) $this->descriptionEn);
+            if ($english !== '') {
+                return $english;
+            }
+        }
+
+        $polish = trim((string) $this->description);
+
+        return $polish === '' ? null : $polish;
     }
 
     public function getSortOrder(): int

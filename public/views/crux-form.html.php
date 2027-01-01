@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/i18n.html.php';
 $isEdit = $crux !== null && $crux->getId() !== null;
 $action = $isEdit
     ? '/trails/' . (int) $trail->getId() . '/cruxes/' . (int) $crux->getId() . '/edit'
@@ -6,13 +7,9 @@ $action = $isEdit
 ?>
 <main class="page form-layout">
         <section class="page-intro">
-            <p class="eyebrow">Panel administracyjny</p>
-            <h1><?= $isEdit ? 'Edytuj crux' : 'Dodaj crux' ?></h1>
-            <p>
-                Szlak:
-                <?= htmlspecialchars($trail->getName(), ENT_QUOTES, 'UTF-8') ?>.
-                Możesz dodać zdjęcie główne, zdjęcia z przejścia i link do filmu na YouTube.
-            </p>
+            <p class="eyebrow"><?= $e('admin.eyebrow') ?></p>
+            <h1><?= $isEdit ? $e('form.crux_edit_title') : $e('form.crux_new_title') ?></h1>
+            <p><?= $e('form.crux_lead', ['name' => $trail->getName()]) ?></p>
         </section>
 
         <section class="card">
@@ -34,7 +31,7 @@ $action = $isEdit
                 >
                 <div class="form-grid">
                     <p class="field field-wide">
-                        <label for="name">Nazwa cruxu</label>
+                        <label for="name"><?= $e('form.crux_name') ?></label>
                         <input
                             id="name"
                             name="name"
@@ -45,7 +42,7 @@ $action = $isEdit
                         >
                     </p>
                     <p class="field">
-                        <label for="sortOrder">Kolejność</label>
+                        <label for="sortOrder"><?= $e('form.sort_order') ?></label>
                         <input
                             id="sortOrder"
                             name="sortOrder"
@@ -56,27 +53,31 @@ $action = $isEdit
                         >
                     </p>
                     <p class="field field-wide">
-                        <label for="description">Opis</label>
+                        <label for="description"><?= $e('form.description') ?></label>
                         <textarea id="description" name="description" rows="4"><?= htmlspecialchars((string) ($form['description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                     </p>
                     <p class="field field-wide">
-                        <label for="mainImage">Zdjęcie główne</label>
+                        <label for="descriptionEn"><?= $e('form.description_en') ?></label>
+                        <textarea id="descriptionEn" name="descriptionEn" rows="4"><?= htmlspecialchars((string) ($form['descriptionEn'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                    </p>
+                    <p class="field field-wide">
+                        <label for="mainImage"><?= $e('form.main_image') ?></label>
                         <input id="mainImage" name="mainImage" type="file" accept="image/jpeg,image/png,image/webp">
                     </p>
                     <?php if ($mainImage !== null): ?>
                         <div class="field field-wide media-preview">
                             <img
                                 src="<?= htmlspecialchars($mainImage->getPath(), ENT_QUOTES, 'UTF-8') ?>"
-                                alt="<?= htmlspecialchars((string) ($mainImage->getAlt() ?? 'Zdjęcie główne cruxu'), ENT_QUOTES, 'UTF-8') ?>"
+                                alt="<?= htmlspecialchars((string) ($mainImage->getAlt() ?? $translator->get('form.main_alt')), ENT_QUOTES, 'UTF-8') ?>"
                             >
                             <label>
                                 <input type="checkbox" name="deleteMedia[]" value="<?= (int) $mainImage->getId() ?>">
-                                Usuń zdjęcie główne
+                                <?= $e('form.delete_main') ?>
                             </label>
                         </div>
                     <?php endif; ?>
                     <p class="field field-wide">
-                        <label for="gallery">Zdjęcia z przejścia</label>
+                        <label for="gallery"><?= $e('form.gallery') ?></label>
                         <input id="gallery" name="gallery[]" type="file" accept="image/jpeg,image/png,image/webp" multiple>
                     </p>
                     <?php if (($gallery ?? []) !== []): ?>
@@ -85,18 +86,18 @@ $action = $isEdit
                                 <figure class="media-preview">
                                     <img
                                         src="<?= htmlspecialchars($item->getPath(), ENT_QUOTES, 'UTF-8') ?>"
-                                        alt="<?= htmlspecialchars((string) ($item->getAlt() ?? 'Zdjęcie z przejścia'), ENT_QUOTES, 'UTF-8') ?>"
+                                        alt="<?= htmlspecialchars((string) ($item->getAlt() ?? $translator->get('form.gallery_alt')), ENT_QUOTES, 'UTF-8') ?>"
                                     >
                                     <label>
                                         <input type="checkbox" name="deleteMedia[]" value="<?= (int) $item->getId() ?>">
-                                        Usuń
+                                        <?= $e('form.delete') ?>
                                     </label>
                                 </figure>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
                     <p class="field field-wide">
-                        <label for="youtubeUrl">Link do filmu na YouTube</label>
+                        <label for="youtubeUrl"><?= $e('form.youtube') ?></label>
                         <input
                             id="youtubeUrl"
                             name="youtubeUrl"
@@ -107,36 +108,34 @@ $action = $isEdit
                         >
                     </p>
                     <p class="field">
-                        <label for="videoStart">Od</label>
+                        <label for="videoStart"><?= $e('form.video_start') ?></label>
                         <input
                             id="videoStart"
                             name="videoStart"
                             type="text"
                             inputmode="numeric"
                             maxlength="8"
-                            placeholder="np. 1:23"
+                            placeholder="<?= $e('form.time_placeholder_start') ?>"
                             value="<?= htmlspecialchars((string) ($form['videoStart'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                         >
                     </p>
                     <p class="field">
-                        <label for="videoEnd">Do</label>
+                        <label for="videoEnd"><?= $e('form.video_end') ?></label>
                         <input
                             id="videoEnd"
                             name="videoEnd"
                             type="text"
                             inputmode="numeric"
                             maxlength="8"
-                            placeholder="np. 2:10"
+                            placeholder="<?= $e('form.time_placeholder_end') ?>"
                             value="<?= htmlspecialchars((string) ($form['videoEnd'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                         >
                     </p>
-                    <p class="field field-wide meta">
-                        Czas podaj w sekundach albo jako minuty:sekundy. Puste pole „Od” zaczyna film od początku, a puste „Do” odtwarza go do końca. Wyczyszczenie linku usuwa film.
-                    </p>
+                    <p class="field field-wide meta"><?= $e('form.video_help') ?></p>
                 </div>
                 <p class="form-actions">
-                    <button type="submit"><?= $isEdit ? 'Zapisz zmiany' : 'Zapisz crux' ?></button>
-                    <a href="/trails/<?= (int) $trail->getId() ?>">Anuluj</a>
+                    <button type="submit"><?= $isEdit ? $e('form.save_changes') : $e('form.crux_save') ?></button>
+                    <a href="/trails/<?= (int) $trail->getId() ?>"><?= $e('form.cancel') ?></a>
                 </p>
             </form>
         </section>

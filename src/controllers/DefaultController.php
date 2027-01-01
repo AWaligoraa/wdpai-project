@@ -6,13 +6,16 @@ namespace App\Controller;
 
 use App\Repository\CruxRepository;
 use App\Repository\TrailRepository;
+use App\Service\Translator;
 
 final class DefaultController extends AppController
 {
     public function __construct(
+        Translator $translator,
         private TrailRepository $trailRepository,
         private CruxRepository $cruxRepository,
     ) {
+        parent::__construct($translator);
     }
 
     public function index(): void
@@ -28,7 +31,7 @@ final class DefaultController extends AppController
         }
 
         $this->render('home', [
-            'pageTitle' => 'Grań',
+            'pageTitle' => $this->t('app.name'),
             'featuredTrails' => $featuredTrails,
             'trailCount' => count($trails),
             'cruxCount' => count($this->cruxRepository->findAll()),
@@ -39,7 +42,7 @@ final class DefaultController extends AppController
     public function notFound(): void
     {
         $this->render('not-found', [
-            'pageTitle' => 'Nie znaleziono strony',
+            'pageTitle' => $this->t('not_found.title'),
         ]);
     }
 }

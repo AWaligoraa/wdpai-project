@@ -1,20 +1,22 @@
 <?php
+require __DIR__ . '/i18n.html.php';
 $isEdit = isset($trail) && $trail !== null;
 $action = $isEdit ? '/trails/' . (int) $trail->getId() . '/edit' : '/trails/new';
 $cancelHref = $isEdit ? '/trails/' . (int) $trail->getId() : '/trails';
 $currentImage = $isEdit ? (string) ($trail->getImagePath() ?? '') : '';
 $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
+$userSuffix = !empty($currentUserName)
+    ? ' (' . (string) $currentUserName . ')'
+    : '';
 ?>
 <main class="page form-layout">
         <section class="page-intro">
-            <p class="eyebrow">Panel administracyjny</p>
-            <h1><?= $isEdit ? 'Edytuj szlak' : 'Dodaj szlak' ?></h1>
+            <p class="eyebrow"><?= $e('admin.eyebrow') ?></p>
+            <h1><?= $isEdit ? $e('form.trail_edit_title') : $e('form.trail_new_title') ?></h1>
             <p>
-                <?= $isEdit ? 'Formularz edycji szlaku.' : 'Formularz nowego szlaku.' ?>
-                Dostępny tylko dla administratora
-                <?php if (!empty($currentUserName)): ?>
-                    (<?= htmlspecialchars((string) $currentUserName, ENT_QUOTES, 'UTF-8') ?>)
-                <?php endif; ?>.
+                <?= $isEdit
+                    ? $e('form.trail_edit_lead', ['user' => $userSuffix])
+                    : $e('form.trail_new_lead', ['user' => $userSuffix]) ?>
             </p>
         </section>
 
@@ -37,7 +39,7 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                 >
                 <div class="form-grid">
                     <p class="field field-wide">
-                        <label for="name">Nazwa szlaku</label>
+                        <label for="name"><?= $e('form.trail_name') ?></label>
                         <input
                             id="name"
                             name="name"
@@ -48,7 +50,7 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                         >
                     </p>
                     <p class="field">
-                        <label for="region">Region</label>
+                        <label for="region"><?= $e('form.region') ?></label>
                         <input
                             id="region"
                             name="region"
@@ -58,11 +60,15 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                         >
                     </p>
                     <p class="field field-wide">
-                        <label for="description">Opis</label>
+                        <label for="description"><?= $e('form.description') ?></label>
                         <textarea id="description" name="description" rows="4"><?= htmlspecialchars((string) ($form['description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                     </p>
+                    <p class="field field-wide">
+                        <label for="descriptionEn"><?= $e('form.description_en') ?></label>
+                        <textarea id="descriptionEn" name="descriptionEn" rows="4"><?= htmlspecialchars((string) ($form['descriptionEn'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                    </p>
                     <p class="field">
-                        <label for="length">Długość (km)</label>
+                        <label for="length"><?= $e('form.length') ?></label>
                         <input
                             id="length"
                             name="length"
@@ -75,7 +81,7 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                         >
                     </p>
                     <p class="field">
-                        <label for="elevation">Przewyższenie (m)</label>
+                        <label for="elevation"><?= $e('form.elevation') ?></label>
                         <input
                             id="elevation"
                             name="elevation"
@@ -87,7 +93,7 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                         >
                     </p>
                     <p class="field">
-                        <label for="duration">Czas przejścia (h)</label>
+                        <label for="duration"><?= $e('form.duration') ?></label>
                         <input
                             id="duration"
                             name="duration"
@@ -99,20 +105,20 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                         >
                     </p>
                     <p class="field">
-                        <label for="exposure">Ekspozycja</label>
+                        <label for="exposure"><?= $e('form.exposure') ?></label>
                         <select id="exposure" name="exposure">
-                            <?php foreach (['niska' => 'Niska', 'srednia' => 'Średnia', 'wysoka' => 'Wysoka', 'skrajna' => 'Skrajna'] as $value => $label): ?>
+                            <?php foreach (['niska', 'srednia', 'wysoka', 'skrajna'] as $value): ?>
                                 <option
                                     value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>"
                                     <?= (($form['exposure'] ?? 'niska') === $value) ? 'selected' : '' ?>
                                 >
-                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                    <?= $e('exposure.option.' . $value) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
                     </p>
                     <p class="field">
-                        <label for="difficulty">Trudność techniczna</label>
+                        <label for="difficulty"><?= $e('form.technical') ?></label>
                         <input
                             id="difficulty"
                             name="difficulty"
@@ -124,7 +130,7 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                         >
                     </p>
                     <p class="field">
-                        <label for="fitness">Wymagana kondycja</label>
+                        <label for="fitness"><?= $e('form.fitness') ?></label>
                         <input
                             id="fitness"
                             name="fitness"
@@ -144,11 +150,11 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                                 value="1"
                                 <?= !empty($form['hut']) ? 'checked' : '' ?>
                             >
-                            Schronisko po drodze
+                            <?= $e('form.hut') ?>
                         </label>
                     </p>
                     <p class="field field-wide">
-                        <label for="photo">Zdjęcie główne</label>
+                        <label for="photo"><?= $e('form.photo') ?></label>
                         <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
                     </p>
                     <?php if ($currentImage !== ''): ?>
@@ -157,30 +163,27 @@ $currentGpx = $isEdit ? (string) ($trail->getGpxPath() ?? '') : '';
                                 src="<?= htmlspecialchars($currentImage, ENT_QUOTES, 'UTF-8') ?>"
                                 alt="<?= htmlspecialchars((string) ($trail->getImageAlt() ?? $trail->getName()), ENT_QUOTES, 'UTF-8') ?>"
                             >
-                            <p class="meta">Zostaw pole puste, aby zachować obecne zdjęcie.</p>
+                            <p class="meta"><?= $e('form.keep_photo') ?></p>
                         </div>
                     <?php endif; ?>
                     <p class="field field-wide">
-                        <label for="gpx">Plik GPX trasy</label>
+                        <label for="gpx"><?= $e('form.gpx') ?></label>
                         <input id="gpx" name="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
-                        <span class="meta">
-                            Wgraj pętlę albo trasę w dwie strony z mapa-turystyczna.pl.
-                            Na mapie pojawią się punkty pośrednie z planera, a start będzie też metą.
-                        </span>
+                        <span class="meta"><?= $e('form.gpx_help') ?></span>
                     </p>
                     <?php if ($currentGpx !== ''): ?>
                         <p class="field field-wide meta">
-                            Obecny plik:
+                            <?= $e('form.current_gpx') ?>
                             <a href="<?= htmlspecialchars($currentGpx, ENT_QUOTES, 'UTF-8') ?>">
                                 <?= htmlspecialchars($currentGpx, ENT_QUOTES, 'UTF-8') ?>
                             </a>.
-                            Zostaw pole puste, aby go zachować.
+                            <?= $e('form.keep_gpx') ?>
                         </p>
                     <?php endif; ?>
                 </div>
                 <p class="form-actions">
-                    <button type="submit"><?= $isEdit ? 'Zapisz zmiany' : 'Zapisz szlak' ?></button>
-                    <a href="<?= htmlspecialchars($cancelHref, ENT_QUOTES, 'UTF-8') ?>">Anuluj</a>
+                    <button type="submit"><?= $isEdit ? $e('form.save_changes') : $e('form.trail_save') ?></button>
+                    <a href="<?= htmlspecialchars($cancelHref, ENT_QUOTES, 'UTF-8') ?>"><?= $e('form.cancel') ?></a>
                 </p>
             </form>
         </section>
