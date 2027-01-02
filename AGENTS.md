@@ -161,6 +161,7 @@ docker compose ps
 docker compose logs -f
 docker compose exec php php -l src/Routing.php
 docker compose exec php composer dump-autoload
+docker compose exec php composer test
 docker compose down
 ```
 
@@ -172,10 +173,11 @@ docker compose run --rm php composer install
 
 ## Weryfikacja zmian
 
-W projekcie nie ma obecnie skonfigurowanego zestawu testów automatycznych ani narzędzia do formatowania. Po zmianie:
+W projekcie są testy jednostkowe PHPUnit w katalogu `tests/`. Nie ma narzędzia do formatowania. Po zmianie:
 
 - uruchom `php -l` dla każdego zmienionego pliku PHP,
 - sprawdź `composer dump-autoload`, jeżeli zmieniałeś klasy lub namespace,
+- uruchom testy: `docker compose exec php composer test`,
 - uruchom kontenery i sprawdź zmienione adresy,
 - sprawdź przypadek poprawny, błędne dane oraz nieistniejącą trasę,
 - upewnij się, że logi `docker compose logs` nie zawierają nowych błędów,
