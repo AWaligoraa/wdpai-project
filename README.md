@@ -281,7 +281,18 @@ W bazie jest 14 szlaków. Trzy pierwsze to Orla Perć, Czerwone Wierchy i Dolina
 
 ## Testy
 
-Testy jednostkowe nie są jeszcze dodane. Polecenie uruchomienia pojawi się razem z zestawem testów.
+Testy jednostkowe są w katalogu `tests/` i korzystają z PHPUnit. Nie wymagają bazy danych.
+
+```bash
+docker compose exec php composer install
+docker compose exec php composer test
+```
+
+Albo bezpośrednio:
+
+```bash
+docker compose exec php vendor/bin/phpunit
+```
 
 ## Raport WCAG
 
